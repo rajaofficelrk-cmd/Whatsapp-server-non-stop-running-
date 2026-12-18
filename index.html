@@ -3,185 +3,297 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
-<title>👑 RK RAJA XWD — VIP MODE</title>
+<title>RK RAJA XWD · VIP MATRIX PRIVATE</title>
 <style>
+  :root{
+    --bg:#020205; --panel:rgba(10,10,18,.78);
+    --gold:#f5d061; --gold2:#b8860b; --crimson:#ff0844; --cyan:#00f0ff;
+    --text:#eaeaf2; --muted:#8b8ba7;
+  }
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#0a0a0f;color:#e2e8f0;min-height:100vh;overflow-x:hidden;position:relative}
-  body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(1400px 900px at 15% 10%,rgba(255,0,60,.16),transparent 60%),radial-gradient(1000px 700px at 85% 90%,rgba(212,175,55,.14),transparent 65%),linear-gradient(135deg,#05050a 0%,#0c0c14 55%,#05050a 100%);pointer-events:none}
-  .vip-badge{display:inline-block;padding:3px 12px;background:linear-gradient(90deg,#d4af37,#ffd700,#d4af37);color:#0a0a0f;font-size:10px;font-weight:900;letter-spacing:2px;border-radius:6px;box-shadow:0 0 12px rgba(212,175,55,.5);margin-left:8px;vertical-align:middle}
-  .container{max-width:1200px;margin:0 auto;padding:26px 16px 60px;position:relative;z-index:1}
-  .brand{text-align:center;margin-bottom:22px}
-  .brand h1{font-size:clamp(22px,4vw,40px);font-weight:900;letter-spacing:4px;background:linear-gradient(180deg,#fff 0%,#ffd700 45%,#ff003c 130%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 26px rgba(255,0,60,.35);text-transform:uppercase}
-  .brand h1 .x{color:#ff003c;-webkit-text-fill-color:#ff003c;text-shadow:0 0 18px #ff003c}
-  .brand p{color:#8b8b9c;font-size:11px;letter-spacing:3px;margin-top:6px;text-transform:uppercase}
-  .tabs{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;justify-content:center}
-  .tab{padding:11px 22px;border-radius:12px;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;border:1px solid rgba(255,0,60,.35);background:rgba(255,0,60,.05);color:#ff5277;transition:.2s}
-  .tab.active{background:linear-gradient(180deg,#ff0a45,#c40030);color:#fff;border-color:#ff003c;box-shadow:0 8px 24px rgba(255,0,60,.35)}
-  .panel{display:none}.panel.active{display:block}
-  .layout{display:grid;grid-template-columns:440px 1fr;gap:18px}
-  @media(max-width:900px){.layout{grid-template-columns:1fr}}
-  .card{position:relative;background:linear-gradient(155deg,rgba(20,20,28,.85),rgba(10,10,15,.7));border:1px solid rgba(255,0,60,.28);border-radius:18px;padding:22px;margin-bottom:18px;backdrop-filter:blur(16px);box-shadow:0 20px 50px rgba(0,0,0,.55)}
-  .card.vip{border-color:rgba(212,175,55,.5);box-shadow:0 20px 50px rgba(0,0,0,.55),0 0 30px rgba(212,175,55,.15)}
-  .card h2{font-size:13px;margin-bottom:14px;color:#fff;letter-spacing:2px;display:flex;align-items:center;gap:10px;text-transform:uppercase}
-  .card h2 .dot{width:8px;height:8px;border-radius:50%;background:#ff003c;box-shadow:0 0 12px #ff003c}
-  label{display:block;font-size:11px;color:#9a9aab;margin-bottom:7px;letter-spacing:1.5px;text-transform:uppercase}
-  input,textarea,select{width:100%;background:rgba(5,5,10,.75);border:1px solid rgba(255,0,60,.25);border-radius:12px;padding:11px 13px;color:#f1f1f6;font-size:14px;font-family:inherit;outline:none;transition:.25s}
-  input:focus,textarea:focus,select:focus{border-color:#ff003c;box-shadow:0 0 0 3px rgba(255,0,60,.14)}
-  textarea{resize:vertical;min-height:75px}
+  body{
+    font-family:'Rajdhani','Segoe UI',system-ui,sans-serif;
+    background:var(--bg); color:var(--text); min-height:100vh;
+    overflow-x:hidden; position:relative;
+  }
+  #matrixCanvas{position:fixed;inset:0;z-index:-3;opacity:.32}
+  body::before{
+    content:""; position:fixed; inset:0; z-index:-2; pointer-events:none;
+    background:
+      radial-gradient(1100px 650px at 12% 8%, rgba(255,8,68,.16), transparent 60%),
+      radial-gradient(900px 600px at 88% 92%, rgba(245,208,97,.12), transparent 60%),
+      radial-gradient(700px 500px at 50% 50%, rgba(0,240,255,.06), transparent 65%);
+  }
+  .vip-watermark{
+    position:fixed; right:14px; bottom:12px; z-index:0;
+    font-size:11px; letter-spacing:3px; color:rgba(245,208,97,.18);
+    font-weight:900; pointer-events:none; user-select:none;
+  }
+  .container{max-width:1260px; margin:0 auto; padding:24px 16px 70px; position:relative; z-index:1}
+  header{text-align:center; margin-bottom:20px; position:relative}
+  .shield{width:54px;height:54px;margin:0 auto 6px;filter:drop-shadow(0 0 14px rgba(245,208,97,.55))}
+  h1.title{
+    font-size:clamp(22px,4.2vw,42px); font-weight:900; letter-spacing:5px;
+    background:linear-gradient(180deg,#ffffff 0%,#f5d061 42%,#ff0844 130%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    text-transform:uppercase; text-shadow:0 0 28px rgba(255,8,68,.35);
+  }
+  h1.title .x{color:var(--crimson); -webkit-text-fill-color:var(--crimson)}
+  .subtitle{
+    font-size:10px; letter-spacing:4px; color:var(--muted);
+    margin-top:6px; text-transform:uppercase;
+  }
+  .private-pill{
+    display:inline-block; margin-top:8px; padding:4px 14px;
+    border:1px solid rgba(245,208,97,.55); border-radius:99px;
+    background:rgba(245,208,97,.07); color:var(--gold);
+    font-size:10px; font-weight:800; letter-spacing:2px;
+    box-shadow:0 0 18px rgba(245,208,97,.18);
+  }
+  .tabs{display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:18px 0}
+  .tab{
+    padding:11px 22px; border-radius:12px; font-size:12px; font-weight:800;
+    letter-spacing:2px; text-transform:uppercase; cursor:pointer;
+    border:1px solid rgba(245,208,97,.35); background:rgba(245,208,97,.04);
+    color:var(--gold); transition:.22s;
+  }
+  .tab.active{
+    background:linear-gradient(180deg,var(--crimson),#a80028);
+    color:#fff; border-color:var(--crimson);
+    box-shadow:0 8px 26px rgba(255,8,68,.38);
+  }
+  .tab:hover:not(.active){background:rgba(245,208,97,.12)}
+  .panel{display:none} .panel.active{display:block}
+  .layout{display:grid; grid-template-columns:440px 1fr; gap:18px}
+  @media(max-width:920px){.layout{grid-template-columns:1fr}}
+  .card{
+    position:relative; background:var(--panel);
+    border:1px solid rgba(245,208,97,.22); border-radius:18px;
+    padding:20px; margin-bottom:18px; backdrop-filter:blur(16px);
+    box-shadow:0 18px 46px rgba(0,0,0,.65), inset 0 1px 0 rgba(255,255,255,.04);
+  }
+  .card.vip{border-color:rgba(245,208,97,.48); box-shadow:0 18px 46px rgba(0,0,0,.65),0 0 34px rgba(245,208,97,.12)}
+  .card h2{
+    font-size:12px; margin-bottom:14px; color:#fff; letter-spacing:2.5px;
+    display:flex; align-items:center; gap:9px; text-transform:uppercase;
+  }
+  .card h2 .dot{
+    width:8px;height:8px;border-radius:50%;background:var(--crimson);
+    box-shadow:0 0 12px var(--crimson);
+  }
+  label{display:block; font-size:10px; color:var(--muted); margin-bottom:6px; letter-spacing:1.5px; text-transform:uppercase}
+  input,textarea,select{
+    width:100%; background:rgba(3,3,8,.85); border:1px solid rgba(245,208,97,.22);
+    border-radius:11px; padding:11px 12px; color:var(--text);
+    font-size:14px; font-family:inherit; outline:none; transition:.22s;
+  }
+  input:focus,textarea:focus,select:focus{
+    border-color:var(--gold); box-shadow:0 0 0 3px rgba(245,208,97,.12);
+  }
+  textarea{resize:vertical; min-height:74px}
   .field{margin-bottom:12px}
-  button{background:linear-gradient(180deg,#ff0a45,#c40030);color:#fff;border:none;border-radius:12px;padding:12px 22px;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:.22s;margin-top:6px;width:100%;box-shadow:0 8px 24px rgba(255,0,60,.28)}
-  button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 12px 30px rgba(255,0,60,.45)}
-  button:disabled{background:#2a2a34;color:#6b6b7a;cursor:not-allowed;box-shadow:none}
-  button.ghost{background:transparent;border:1px solid rgba(255,0,60,.5);color:#ff5277;box-shadow:none}
-  button.gold{background:linear-gradient(180deg,#d4af37,#8b6914);color:#0a0a0f;border:none;box-shadow:0 8px 24px rgba(212,175,55,.35)}
-  button.danger{background:linear-gradient(180deg,#ff0040,#a80028)}
-  .btnrow{display:flex;gap:10px}.btnrow button{margin-top:0}
-  .msg{margin-top:12px;padding:11px 14px;border-radius:10px;font-size:13px;display:none}
-  .msg.ok{background:rgba(255,0,60,.1);color:#ff8ba6;border:1px solid rgba(255,0,60,.4);display:block}
-  .msg.err{background:rgba(255,60,60,.1);color:#ffa1a1;border:1px solid rgba(255,60,60,.4);display:block}
-  .code-box{background:rgba(5,5,10,.85);border:2px dashed #d4af37;border-radius:16px;padding:18px;margin:12px 0;text-align:center;box-shadow:0 0 24px rgba(212,175,55,.15)}
-  .code-value{font-size:32px;font-weight:900;letter-spacing:8px;color:#ffd700;font-family:'Courier New',monospace;text-shadow:0 0 24px rgba(255,215,0,.6)}
-  .code-label{font-size:11px;color:#8b8b9c;letter-spacing:3px;margin-bottom:8px;text-transform:uppercase}
-  .code-countdown{font-size:12px;color:#ffc655;margin-top:10px;letter-spacing:1px;text-transform:uppercase;font-weight:700;font-family:'Courier New',monospace}
-  .steps{background:rgba(5,5,10,.6);border:1px solid rgba(255,0,60,.18);border-radius:12px;padding:12px;font-size:12px;line-height:1.7;color:#c3c3d1}
-  .stat{background:rgba(5,5,10,.7);border:1px solid rgba(255,0,60,.2);border-radius:14px;padding:12px;text-align:center}
-  .stat.vip{border-color:rgba(212,175,55,.4)}
-  .stat .k{font-size:10px;color:#8b8b9c;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px}
-  .stat .v{font-size:20px;font-weight:900;color:#fff;word-break:break-all}
-  .stat .v.red{color:#ff003c}.stat .v.green{color:#38ef7d}.stat .v.gold{color:#ffd700}
-  .stat .v.small{font-size:14px;font-weight:700}
-  .statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+  button{
+    background:linear-gradient(180deg,var(--crimson),#b0002c);
+    color:#fff; border:none; border-radius:11px; padding:12px 20px;
+    font-size:11px; font-weight:800; letter-spacing:2px; text-transform:uppercase;
+    cursor:pointer; transition:.2s; width:100%; margin-top:5px;
+    box-shadow:0 8px 22px rgba(255,8,68,.28);
+  }
+  button:hover:not(:disabled){transform:translateY(-1px); box-shadow:0 12px 28px rgba(255,8,68,.45)}
+  button:disabled{background:#1c1c26; color:#5c5c70; cursor:not-allowed; box-shadow:none}
+  button.ghost{background:transparent; border:1px solid rgba(245,208,97,.45); color:var(--gold); box-shadow:none}
+  button.ghost:hover:not(:disabled){background:rgba(245,208,97,.1)}
+  button.gold{background:linear-gradient(180deg,var(--gold),#8b6914); color:#080808; border:none; box-shadow:0 8px 22px rgba(245,208,97,.35)}
+  button.cyan{background:linear-gradient(180deg,#00e5ff,#007991); color:#020205; box-shadow:0 8px 22px rgba(0,240,255,.28)}
+  button.danger{background:linear-gradient(180deg,#ff0844,#7a0020)}
+  .btnrow{display:flex; gap:8px; flex-wrap:wrap} .btnrow button{flex:1; margin-top:0}
+  .code-box{
+    position:relative; background:rgba(3,3,8,.92);
+    border:2px solid rgba(245,208,97,.55); border-radius:16px;
+    padding:18px; margin:12px 0; text-align:center;
+    box-shadow:0 0 26px rgba(245,208,97,.14);
+  }
+  .code-value{
+    font-size:34px; font-weight:900; letter-spacing:9px; color:var(--gold);
+    font-family:'Courier New',monospace; text-shadow:0 0 22px rgba(245,208,97,.65);
+    user-select:all;
+  }
+  .code-label{font-size:10px; color:var(--muted); letter-spacing:3px; margin-bottom:8px; text-transform:uppercase}
+  .code-countdown{font-size:11px; color:var(--cyan); margin-top:8px; font-weight:700; letter-spacing:1px; font-family:monospace}
+  .copy-btn{width:auto; padding:6px 14px; font-size:10px; margin:8px auto 0}
+  .stat{background:rgba(3,3,8,.75); border:1px solid rgba(245,208,97,.2); border-radius:13px; padding:11px; text-align:center}
+  .stat .k{font-size:9px; color:var(--muted); letter-spacing:1.8px; text-transform:uppercase; margin-bottom:4px}
+  .stat .v{font-size:19px; font-weight:900; color:#fff; word-break:break-all}
+  .stat .v.gold{color:var(--gold)} .stat .v.green{color:#38ef7d} .stat .v.red{color:#ff5c7a} .stat .v.cyan{color:var(--cyan)}
+  .stat .v.small{font-size:13px}
+  .statgrid{display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:10px}
   @media(max-width:520px){.statgrid{grid-template-columns:1fr 1fr}}
-  .log{background:#000;border:1px solid rgba(255,0,60,.25);border-radius:14px;padding:12px;height:340px;overflow-y:auto;font-family:'Courier New',monospace;font-size:12px;line-height:1.7}
-  .log .line{color:#9a9aab;border-bottom:1px dashed rgba(255,255,255,.04);padding:2px 0;word-break:break-all}
-  .log .t{color:#ff5277;margin-right:8px}
-  .log .ok{color:#38ef7d}.log .err{color:#ff6b6b}.log .info{color:#6bc6ff}.log .warn{color:#ffc655}.log .vip{color:#ffd700;font-weight:700}.log .heal{color:#ff9de0;font-weight:700}
-  .progress{height:8px;background:rgba(5,5,10,.8);border-radius:99px;overflow:hidden;border:1px solid rgba(255,0,60,.25);margin-top:12px}
-  .progress>div{height:100%;width:0%;background:linear-gradient(90deg,#ff003c,#ffd700,#ff003c);transition:width .4s ease}
-  .groups-toolbar{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
-  .groups-toolbar button{width:auto;margin-top:0;padding:9px 15px;font-size:11px}
-  .groups-toolbar .count{font-size:12px;color:#8b8b9c;margin-left:auto}
-  .groups-list{background:rgba(5,5,10,.6);border:1px solid rgba(255,0,60,.2);border-radius:14px;max-height:360px;overflow-y:auto;padding:8px}
-  .group-item{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;cursor:pointer;border:1px solid transparent}
-  .group-item:hover{background:rgba(255,0,60,.08)}
-  .group-item.selected{background:rgba(255,0,60,.14);border-color:#ff003c}
-  .group-item input[type=checkbox]{width:17px;height:17px;accent-color:#ff003c;flex-shrink:0}
-  .group-info{flex:1;min-width:0}
-  .group-name{color:#f1f1f6;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .group-jid{color:#6b6b7a;font-size:11px;font-family:'Courier New',monospace;margin-top:2px}
+  .log{
+    background:#010103; border:1px solid rgba(245,208,97,.2); border-radius:13px;
+    padding:12px; height:330px; overflow-y:auto;
+    font-family:'Courier New',monospace; font-size:12px; line-height:1.65;
+  }
+  .log .line{color:#8b8ba7; border-bottom:1px dashed rgba(255,255,255,.04); padding:2px 0; word-break:break-all}
+  .log .t{color:var(--crimson); margin-right:7px}
+  .log .ok{color:#38ef7d}.log .err{color:#ff5c7a}.log .info{color:var(--cyan)}.log .warn{color:#ffc655}.log .vip{color:var(--gold);font-weight:700}.log .heal{color:#ff9de0}
+  .progress{height:7px; background:rgba(3,3,8,.9); border-radius:99px; overflow:hidden; border:1px solid rgba(245,208,97,.25); margin-top:10px}
+  .progress>div{height:100%; width:0%; background:linear-gradient(90deg,var(--crimson),var(--gold),var(--cyan)); transition:width .35s}
+  .groups-toolbar{display:flex; gap:8px; align-items:center; margin-bottom:10px; flex-wrap:wrap}
+  .groups-toolbar button{width:auto; margin-top:0; padding:8px 13px; font-size:10px; flex:none}
+  .groups-toolbar .count{font-size:11px; color:var(--muted); margin-left:auto}
+  .groups-list{background:rgba(3,3,8,.65); border:1px solid rgba(245,208,97,.18); border-radius:13px; max-height:340px; overflow-y:auto; padding:7px}
+  .group-item{display:flex; align-items:center; gap:11px; padding:8px 10px; border-radius:9px; cursor:pointer; border:1px solid transparent}
+  .group-item:hover{background:rgba(245,208,97,.07)}
+  .group-item.selected{background:rgba(255,8,68,.14); border-color:var(--crimson)}
+  .group-item input[type=checkbox]{width:17px;height:17px;accent-color:var(--gold);flex-shrink:0}
+  .group-info{flex:1; min-width:0}
+  .group-name{color:#f1f1f6; font-size:13px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .group-jid{color:#5b5b70; font-size:10px; font-family:monospace}
   .hidden{display:none!important}
-  .hint{font-size:11px;color:#6b6b7a;margin-top:8px}
-  .empty{padding:28px;text-align:center;color:#6b6b7a;font-size:13px}
-  .footer{text-align:center;color:#4b4b5a;font-size:11px;letter-spacing:3px;margin-top:28px;text-transform:uppercase}
-  .session-item{display:flex;align-items:center;gap:12px;padding:11px;background:rgba(5,5,10,.7);border:1px solid rgba(255,0,60,.25);border-radius:12px;margin-bottom:8px}
-  .session-item.active{border-color:#ff003c;background:rgba(255,0,60,.08)}
-  .session-info{flex:1;min-width:0}
-  .session-name{color:#f1f1f6;font-size:13px;font-weight:700}
-  .session-phone{color:#ff5277;font-size:11px;font-family:'Courier New',monospace;margin-top:2px}
-  .session-actions button{width:auto;padding:6px 12px;font-size:10px;margin:0}
-  .sender-pool-box{background:rgba(5,5,10,.6);border:1px solid rgba(255,0,60,.2);border-radius:12px;padding:10px;max-height:190px;overflow-y:auto}
-  .sender-check-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer}
-  .sender-check-item:hover{background:rgba(255,0,60,.08)}
-  .sender-check-item input[type=checkbox]{width:17px;height:17px;accent-color:#ff003c;flex-shrink:0}
-  .qr-box{display:none;text-align:center;margin-top:12px;padding:14px;background:rgba(5,5,10,.85);border:1px solid rgba(212,175,55,.4);border-radius:12px}
-  .qr-box img{max-width:260px;border-radius:12px;border:2px solid #d4af37;background:#fff;padding:8px}
-  .qr-box .qr-hint{font-size:11px;color:#9a9aab;margin-top:10px;line-height:1.6}
-  .vip-banner{background:linear-gradient(90deg,rgba(212,175,55,.15),rgba(255,0,60,.15));border:1px solid rgba(212,175,55,.4);border-radius:10px;padding:10px 14px;margin-bottom:16px;text-align:center;font-size:12px;color:#ffd700;letter-spacing:1px;font-weight:700}
-  .vip-opt{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.3);border-radius:10px;margin-bottom:8px;cursor:pointer}
-  .vip-opt input[type=checkbox]{width:18px;height:18px;accent-color:#ffd700;flex-shrink:0}
-  .vip-opt span{font-size:12px;color:#ffd700;font-weight:700}
+  .hint{font-size:10px; color:var(--muted); margin-top:7px; line-height:1.5}
+  .empty{padding:26px; text-align:center; color:#5b5b70; font-size:12px}
+  .msg{margin-top:10px; padding:10px 13px; border-radius:9px; font-size:12px; display:none}
+  .msg.ok{background:rgba(56,239,125,.1); color:#8bffc0; border:1px solid rgba(56,239,125,.35); display:block}
+  .msg.err{background:rgba(255,8,68,.1); color:#ff9db4; border:1px solid rgba(255,8,68,.4); display:block}
+  .session-item{display:flex; align-items:center; gap:12px; padding:12px; background:rgba(3,3,8,.72); border:1px solid rgba(245,208,97,.22); border-radius:13px; margin-bottom:9px}
+  .session-item.active{border-color:var(--gold); background:rgba(245,208,97,.05)}
+  .session-item.running{border-color:var(--crimson); box-shadow:0 0 16px rgba(255,8,68,.18)}
+  .session-info{flex:1; min-width:0}
+  .session-name{color:#fff; font-size:13px; font-weight:800}
+  .session-phone{color:var(--gold); font-size:11px; font-family:monospace; margin-top:2px}
+  .session-actions{display:flex; flex-direction:column; gap:5px}
+  .session-actions button{width:auto; padding:5px 10px; font-size:9px; margin:0}
+  .sender-pool-box{background:rgba(3,3,8,.65); border:1px solid rgba(245,208,97,.18); border-radius:12px; padding:9px; max-height:180px; overflow-y:auto}
+  .sender-check-item{display:flex; align-items:center; gap:9px; padding:7px 9px; border-radius:8px; cursor:pointer}
+  .sender-check-item:hover{background:rgba(245,208,97,.07)}
+  .sender-check-item input[type=checkbox]{width:17px;height:17px;accent-color:var(--gold);flex-shrink:0}
+  .vip-opt{display:flex; align-items:center; gap:9px; padding:9px 11px; background:rgba(245,208,97,.05); border:1px solid rgba(245,208,97,.28); border-radius:10px; margin-bottom:7px; cursor:pointer}
+  .vip-opt input[type=checkbox]{width:17px;height:17px;accent-color:var(--gold); flex-shrink:0}
+  .vip-opt span{font-size:11px; color:var(--gold); font-weight:700}
+  .qr-box{display:none; text-align:center; margin-top:11px; padding:13px; background:rgba(3,3,8,.9); border:1px solid rgba(245,208,97,.4); border-radius:12px}
+  .qr-box img{max-width:250px; border-radius:11px; border:2px solid var(--gold); background:#fff; padding:7px}
+  .banner{
+    background:linear-gradient(90deg,rgba(245,208,97,.12),rgba(255,8,68,.12));
+    border:1px solid rgba(245,208,97,.35); border-radius:11px;
+    padding:9px 14px; margin-bottom:16px; text-align:center;
+    font-size:11px; color:var(--gold); letter-spacing:1px; font-weight:700;
+  }
+  .footer{text-align:center; color:#3d3d52; font-size:10px; letter-spacing:3px; margin-top:26px; text-transform:uppercase}
+  .toast{
+    position:fixed; bottom:18px; left:50%; transform:translateX(-50%);
+    background:rgba(10,10,18,.95); border:1px solid var(--gold); color:var(--gold);
+    padding:10px 18px; border-radius:10px; font-size:12px; font-weight:700;
+    z-index:9999; opacity:0; transition:.3s; pointer-events:none;
+  }
+  .toast.show{opacity:1}
 </style>
 </head>
 <body>
-<div class="container">
-  <div class="brand">
-    <h1>👑 RK RAJA <span class="x">XWD</span> <span class="vip-badge">VIP MODE</span></h1>
-    <p>Never-Stop · Auto-Heal · Auto-Clean · Human Behavior</p>
-  </div>
+<canvas id="matrixCanvas"></canvas>
+<div class="vip-watermark">RK RAJA XWD · PRIVATE MATRIX</div>
 
-  <div class="vip-banner">🔥 VIP MODE ACTIVE — Worker kabhi nahi rukta · Auto-cleanup ON · Auto-heal + infinite reconnect · Group Mention All + Double Send 🔥</div>
+<div class="container">
+  <header>
+    <svg class="shield" viewBox="0 0 64 64" fill="none">
+      <path d="M32 4L56 14V30C56 45 45 56 32 60C19 56 8 45 8 30V14L32 4Z" stroke="#f5d061" stroke-width="3" fill="rgba(255,8,68,.12)"/>
+      <path d="M32 16L45 22V32C45 41 39 48 32 51C25 48 19 41 19 32V22L32 16Z" stroke="#ff0844" stroke-width="2" fill="rgba(245,208,97,.08)"/>
+      <text x="32" y="37" text-anchor="middle" fill="#f5d061" font-size="14" font-weight="900" font-family="monospace">XWD</text>
+    </svg>
+    <h1 class="title">RK RAJA <span class="x">XWD</span></h1>
+    <div class="subtitle">VIP MATRIX · NEVER-STOP · PRIVATE CONTROL VAULT</div>
+    <div class="private-pill">🔒 EXCLUSIVE PRIVATE EDITION · AUTO-CLEAN · MULTI-SESSION</div>
+  </header>
+
+  <div class="banner">👑 VIP MATRIX ONLINE — Multi-session concurrent · Pairing fast-refresh · Auto-mention · Double-send · Auto-heal</div>
 
   <div class="tabs">
-    <div class="tab active" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</div>
-    <div class="tab" data-tab="sender" onclick="switchTab('sender')">Bulk Sender</div>
+    <div class="tab active" data-tab="vault" onclick="switchTab('vault')">⚡ Control Vault</div>
+    <div class="tab" data-tab="nexus" onclick="switchTab('nexus')">🚀 Bulk Nexus</div>
   </div>
 
-  <div class="panel active" id="panel-dashboard">
-    <div class="card vip">
-      <h2><span class="dot"></span>➕ Add WhatsApp Number</h2>
-      <div class="field">
-        <label>Session ID (1, 2, 3...)</label>
-        <input id="newSessionId" type="text" placeholder="1" value="1"/>
-      </div>
-      <div class="field">
-        <label>Phone Number (country code, no + or spaces)</label>
-        <input id="phoneInput" type="tel" placeholder="e.g. 919876543210"/>
-      </div>
-      <button id="pairBtn" onclick="startPair()">Get Pairing Code</button>
-      <div id="pairMsg" class="msg"></div>
-      <div id="codeSection" class="hidden">
-        <div class="code-box">
-          <div class="code-label">👑 VIP Pairing Code — <span id="codeSessionLabel">Session</span></div>
-          <div id="codeValue" class="code-value">------</div>
-          <div id="codeCountdown" class="code-countdown"></div>
-          <div style="display:flex;gap:8px;margin-top:12px;justify-content:center;flex-wrap:wrap">
-            <button class="ghost" style="width:auto;padding:8px 14px;font-size:11px" onclick="manualRefreshCode()">🔄 Refresh</button>
-            <button class="ghost" style="width:auto;padding:8px 14px;font-size:11px" onclick="showQR()">📷 QR</button>
-          </div>
-        </div>
-        <div id="qrBox" class="qr-box">
-          <div class="code-label">QR Code — <span id="qrSessionLabel">Session</span></div>
-          <img id="qrImg" src="" alt="QR"/>
-          <div class="qr-hint"><b>WhatsApp → Linked Devices → Scan QR</b></div>
-        </div>
-        <div class="steps">
-          <b>Steps:</b><br/>
-          1. WhatsApp → Linked Devices<br/>
-          2. Link a Device → Link with phone number<br/>
-          3. Enter code (60s expiry — auto-refresh ON)
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2><span class="dot"></span>📱 Paired Numbers</h2>
-      <div id="sessionsList"><div class="empty">No sessions yet</div></div>
-    </div>
-
-    <div class="card">
-      <h2><span class="dot"></span>Live Stats</h2>
-      <div class="statgrid">
-        <div class="stat vip"><div class="k">Sessions</div><div class="v gold" id="statSessions">0</div></div>
-        <div class="stat vip"><div class="k">Paired</div><div class="v gold" id="statPaired">0</div></div>
-        <div class="stat vip"><div class="k">Uptime</div><div class="v gold" id="statUptime">00:00:00</div></div>
-      </div>
-      <div class="statgrid">
-        <div class="stat vip"><div class="k">Memory</div><div class="v gold" id="statMem">0 MB</div></div>
-        <div class="stat vip"><div class="k">Cleanups</div><div class="v gold" id="statCleanup">0</div></div>
-        <div class="stat vip"><div class="k">Logs</div><div class="v gold" id="statLogs">0</div></div>
-      </div>
-      <div class="btnrow" style="margin-top:8px">
-        <button class="ghost" onclick="runCleanupNow()">🧹 Clean Now</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2><span class="dot"></span>👑 VIP Live Log</h2>
-      <div class="log" id="logBox"><div class="line"><span class="t">[boot]</span> VIP MODE initializing...</div></div>
-      <div class="btnrow" style="margin-top:12px">
-        <button class="ghost" onclick="clearLog()">Clear Log</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="panel" id="panel-sender">
+  <div class="panel active" id="panel-vault">
     <div class="layout">
       <div>
-        <div class="card">
-          <h2><span class="dot"></span>📤 Send From</h2>
+        <div class="card vip">
+          <h2><span class="dot"></span>🔐 Link New Identity</h2>
           <div class="field">
-            <label>Primary / Group Fetch Session</label>
-            <select id="sessionSelect"><option value="">-- No sessions --</option></select>
+            <label>Session ID (1, 2, 3...)</label>
+            <input id="newSessionId" type="text" placeholder="1" value="1"/>
+            <div class="hint">Har number ka apna alag session — sab ek saath chal sakte hain</div>
+          </div>
+          <div class="field">
+            <label>WhatsApp Number (country code, no +)</label>
+            <input id="phoneInput" type="tel" placeholder="e.g. 919876543210"/>
+          </div>
+          <button id="pairBtn" onclick="startPair()">⚡ Generate Pairing Code</button>
+          <div id="pairMsg" class="msg"></div>
+
+          <div id="codeSection" class="hidden">
+            <div class="code-box">
+              <div class="code-label">VIP Pairing Code — <span id="codeSessionLabel">Session</span></div>
+              <div id="codeValue" class="code-value">------</div>
+              <div id="codeCountdown" class="code-countdown"></div>
+              <button class="ghost copy-btn" onclick="copyCode()">📋 Copy Code</button>
+              <div class="btnrow" style="margin-top:10px">
+                <button class="cyan" onclick="manualRefreshCode()">🔄 Fast Refresh</button>
+                <button class="gold" onclick="showQR()">📷 Show QR</button>
+              </div>
+            </div>
+            <div id="qrBox" class="qr-box">
+              <div class="code-label">QR — <span id="qrSessionLabel">Session</span></div>
+              <img id="qrImg" src="" alt="QR"/>
+              <div class="hint">WhatsApp → Linked Devices → Link a Device → Scan QR</div>
+            </div>
+            <div class="hint" style="margin-top:8px">
+              ✅ Code live socket pe generate hota hai — 55s tak valid rehta hai, expire hote hi khud refresh hota hai.
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2><span class="dot"></span>📱 Active Identities</h2>
+          <div id="sessionsList"><div class="empty">No sessions yet</div></div>
+        </div>
+
+        <div class="card">
+          <h2><span class="dot"></span>🩺 System Core</h2>
+          <div class="statgrid">
+            <div class="stat"><div class="k">Sessions</div><div class="v gold" id="statSessions">0</div></div>
+            <div class="stat"><div class="k">Paired</div><div class="v green" id="statPaired">0</div></div>
+            <div class="stat"><div class="k">Running</div><div class="v red" id="statRunning">0</div></div>
+          </div>
+          <div class="statgrid">
+            <div class="stat"><div class="k">Uptime</div><div class="v gold small" id="statUptime">00:00:00</div></div>
+            <div class="stat"><div class="k">Memory</div><div class="v cyan small" id="statMem">0 MB</div></div>
+            <div class="stat"><div class="k">Cleanups</div><div class="v gold small" id="statCleanup">0</div></div>
+          </div>
+          <div class="btnrow" style="margin-top:8px">
+            <button class="ghost" onclick="runCleanupNow()">🧹 Force Clean Now</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2><span class="dot"></span>📡 VIP Live Log Terminal</h2>
+          <div class="log" id="logBox"><div class="line"><span class="t">[boot]</span> VIP MATRIX initializing...</div></div>
+          <div class="btnrow" style="margin-top:10px">
+            <button class="ghost" onclick="clearLog()">Clear Terminal</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-nexus">
+    <div class="layout">
+      <div>
+        <div class="card vip">
+          <h2><span class="dot"></span>🎯 Selected Session Control</h2>
+          <div class="field">
+            <label>Working Session (har session alag chal sakta hai)</label>
+            <select id="sessionSelect" onchange="onSessionSelectChange()"><option value="">-- No paired sessions --</option></select>
+            <div class="hint">Session 1 chalu ho to Session 2 select karke dusra bulk bhi start kar sakte ho</div>
           </div>
           <div class="field">
             <div class="groups-toolbar" style="margin-bottom:8px">
@@ -192,13 +304,14 @@
             <div class="sender-pool-box" id="senderPoolList">
               <div class="empty">No paired numbers</div>
             </div>
+            <div class="hint">Multiple senders tick karoge to rotation me messages jayenge</div>
           </div>
         </div>
 
         <div class="card">
-          <h2><span class="dot"></span>Queue & Targets</h2>
+          <h2><span class="dot"></span>📦 Queue & Targets</h2>
           <div class="field">
-            <label>Upload Messages File (.txt)</label>
+            <label>Messages File (.txt)</label>
             <input id="fileInput" type="file" accept=".txt"/>
             <div class="hint" id="fileHint">No file chosen</div>
           </div>
@@ -209,72 +322,133 @@
           <div class="field">
             <label>Groups</label>
             <div class="groups-toolbar" style="margin-bottom:8px">
-              <button class="ghost" type="button" onclick="fetchGroupsForBulk()">Fetch</button>
+              <button class="ghost" type="button" onclick="fetchGroupsForBulk()">Fetch Groups</button>
               <button class="ghost" type="button" onclick="selectAllBulkGroups()">All</button>
               <button class="ghost" type="button" onclick="clearBulkGroups()">Clear</button>
               <span class="count" id="bulkGroupsCount">0 selected</span>
             </div>
-            <div class="groups-list" id="bulkGroupsList" style="max-height:200px">
-              <div class="empty">Inbox ke liye fetch nahi chahiye</div>
+            <div class="groups-list" id="bulkGroupsList" style="max-height:190px">
+              <div class="empty">Inbox ke liye fetch ki zaroorat nahi</div>
             </div>
           </div>
           <div class="field">
-            <label>Hater Name (prefix)</label>
-            <input id="haterInput" type="text" placeholder="e.g. RK RAJA XWD"/>
+            <label>Prefix / Hater Name</label>
+            <input id="haterInput" type="text" placeholder="RK RAJA XWD"/>
           </div>
           <div class="field">
-            <label>Delay (seconds) — min 3s</label>
+            <label>Delay (seconds, min 3s)</label>
             <input id="delayInput" type="number" min="3" value="10"/>
           </div>
           <div class="field">
-            <label>Last Hater Name (suffix)</label>
-            <input id="lastHaterInput" type="text" placeholder="e.g. XWD"/>
+            <label>Suffix / Last Hater Name</label>
+            <input id="lastHaterInput" type="text" placeholder="XWD"/>
           </div>
-
           <label class="vip-opt">
             <input type="checkbox" id="optDoubleSend" checked/>
-            <span>👑 Do Baar Bhejo (Double Send — DM + Group)</span>
+            <span>👑 DOUBLE SEND — Har message 2 baar (DM + Group)</span>
           </label>
           <label class="vip-opt">
             <input type="checkbox" id="optMentionAll" checked/>
-            <span>👥 Group Me Sab Members Auto-Mention (Notification to All)</span>
+            <span>👥 GROUP AUTO-MENTION — Sab members ko notification</span>
           </label>
-
           <div class="btnrow">
             <button id="startBtn" class="gold" type="button" onclick="startServer()">▶ Start VIP Bulk</button>
-            <button id="stopBtn" class="danger" type="button" onclick="stopTask()" disabled>■ Stop</button>
+            <button id="stopBtn" class="danger" type="button" onclick="stopTask()" disabled>■ Stop Selected</button>
           </div>
+          <div class="hint" style="margin-top:8px">Selected session ka status neeche stats me dikhega. Dusra session select karke alag se start kar sakte ho.</div>
         </div>
       </div>
 
       <div>
         <div class="card vip">
-          <h2><span class="dot"></span>👑 VIP Live Stats</h2>
+          <h2><span class="dot"></span>👑 Session Live Telemetry</h2>
           <div class="statgrid">
-            <div class="stat vip"><div class="k">Status</div><div class="v gold" id="statStatus">Idle</div></div>
-            <div class="stat vip"><div class="k">Sent</div><div class="v green" id="statSent">0</div></div>
-            <div class="stat vip"><div class="k">Failed</div><div class="v red" id="statFailed">0</div></div>
+            <div class="stat"><div class="k">Status</div><div class="v gold" id="statStatus">Idle</div></div>
+            <div class="stat"><div class="k">Sent</div><div class="v green" id="statSent">0</div></div>
+            <div class="stat"><div class="k">Failed</div><div class="v red" id="statFailed">0</div></div>
           </div>
           <div class="statgrid">
-            <div class="stat vip"><div class="k">Cycle</div><div class="v gold" id="statCycle">0</div></div>
-            <div class="stat vip"><div class="k">Targets</div><div class="v gold" id="statTargets">0</div></div>
-            <div class="stat vip"><div class="k">Remaining</div><div class="v gold" id="statRemaining">0</div></div>
+            <div class="stat"><div class="k">Cycle</div><div class="v gold" id="statCycle">0</div></div>
+            <div class="stat"><div class="k">Targets</div><div class="v cyan" id="statTargets">0</div></div>
+            <div class="stat"><div class="k">Remaining</div><div class="v gold" id="statRemaining">0</div></div>
           </div>
           <div class="statgrid">
-            <div class="stat vip"><div class="k">Current</div><div class="v small" id="statCurTarget">—</div></div>
-            <div class="stat vip"><div class="k">Progress</div><div class="v gold" id="statProgress">0%</div></div>
+            <div class="stat"><div class="k">Current Target</div><div class="v small" id="statCurTarget">—</div></div>
+            <div class="stat"><div class="k">Progress</div><div class="v cyan" id="statProgress">0%</div></div>
           </div>
           <div class="progress"><div id="progBar"></div></div>
-          <div class="hint" style="margin-top:10px;text-align:center;color:#ffd700">👑 VIP: Worker kabhi nahi rukta · Auto-heal · Human typing · Auto-cleanup</div>
+          <div class="hint" style="margin-top:9px;text-align:center;color:var(--gold)">
+            👑 Worker kabhi khud nahi rukta · sirf Stop button se band · Auto-heal ON
+          </div>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="footer">👑 RK RAJA XWD — VIP MODE © Secure Session</div>
+  <div class="footer">RK RAJA XWD · VIP MATRIX PRIVATE © EXCLUSIVE BUILD</div>
 </div>
+<div id="toast" class="toast"></div>
 
 <script>
+// ===== TOAST =====
+function toast(msg){
+  const el=document.getElementById('toast');
+  el.textContent=msg; el.classList.add('show');
+  clearTimeout(window.__toastTimer);
+  window.__toastTimer=setTimeout(()=>el.classList.remove('show'),2200);
+}
+
+// ===== COSMIC CANVAS BACKGROUND =====
+(function(){
+  const c=document.getElementById('matrixCanvas');
+  const ctx=c.getContext('2d');
+  let w,h,particles=[];
+  function resize(){
+    w=c.width=window.innerWidth; h=c.height=window.innerHeight;
+    particles=[];
+    const count=Math.min(90, Math.floor((w*h)/18000));
+    for(let i=0;i<count;i++){
+      particles.push({
+        x:Math.random()*w, y:Math.random()*h,
+        r:Math.random()*1.6+0.4,
+        vx:(Math.random()-0.5)*0.25,
+        vy:(Math.random()-0.5)*0.25,
+        hue:Math.random()<0.5?45:345
+      });
+    }
+  }
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    for(const p of particles){
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.x<0)p.x=w; if(p.x>w)p.x=0;
+      if(p.y<0)p.y=h; if(p.y>h)p.y=0;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle=`hsla(${p.hue},90%,65%,0.55)`;
+      ctx.fill();
+    }
+    // connecting lines
+    for(let i=0;i<particles.length;i++){
+      for(let j=i+1;j<particles.length;j++){
+        const a=particles[i], b=particles[j];
+        const dx=a.x-b.x, dy=a.y-b.y;
+        const dist=dx*dx+dy*dy;
+        if(dist<14000){
+          ctx.beginPath();
+          ctx.moveTo(a.x,a.y); ctx.lineTo(b.x,b.y);
+          ctx.strokeStyle='rgba(245,208,97,0.07)';
+          ctx.lineWidth=1;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+  window.addEventListener('resize',resize);
+  resize(); draw();
+})();
+
 function switchTab(name){
   document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));
   document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));
@@ -288,14 +462,22 @@ function log(type,msg){
   const el=document.createElement('div');
   el.className='line '+type;
   el.innerHTML='<span class="t">['+t+']</span>'+escapeHtml(msg);
-  box.appendChild(el);
-  box.scrollTop=box.scrollHeight;
-  while(box.children.length>500)box.removeChild(box.firstChild);
+  box.appendChild(el); box.scrollTop=box.scrollHeight;
+  while(box.children.length>500) box.removeChild(box.firstChild);
 }
 
-let allSessions=[];let currentSessionGroups=[];let activePairingSessionId=null;
-let selectedSenderIds=new Set();let senderPoolInitialized=false;
-let codeTimer=null;let codeSessionActive=null;let qrRefreshTimer=null;let isRefreshingCode=false;
+let allSessions=[];
+let currentSessionGroups=[];
+let activePairingSessionId=null;
+let selectedSenderIds=new Set();
+let senderPoolInitialized=false;
+let codeTimer=null, codeSessionActive=null, qrRefreshTimer=null, isRefreshingCode=false;
+let currentCodeText='';
+
+function copyCode(){
+  if(!currentCodeText) return;
+  navigator.clipboard?.writeText(currentCodeText).then(()=>toast('📋 Code copied')).catch(()=>toast('Copy failed'));
+}
 
 function startCodeCountdown(sid){
   if(codeTimer){clearInterval(codeTimer);codeTimer=null;}
@@ -303,9 +485,14 @@ function startCodeCountdown(sid){
   let remaining=55;
   const el=document.getElementById('codeCountdown');
   const update=()=>{
-    if(!el)return;
-    if(remaining<=0){clearInterval(codeTimer);codeTimer=null;el.textContent='Expired — refreshing...';autoRefreshCode(sid);return;}
-    el.textContent='⏳ Expires in '+remaining+'s';
+    if(!el) return;
+    if(remaining<=0){
+      clearInterval(codeTimer); codeTimer=null;
+      el.textContent='⏳ Expiring — fast refresh...';
+      autoRefreshCode(sid);
+      return;
+    }
+    el.textContent='⏳ Valid for '+remaining+'s';
     remaining--;
   };
   update();
@@ -315,60 +502,67 @@ function stopCodeCountdown(){
   if(codeTimer){clearInterval(codeTimer);codeTimer=null;}
   codeSessionActive=null;
   const el=document.getElementById('codeCountdown');
-  if(el)el.textContent='';
+  if(el) el.textContent='';
 }
 
 async function autoRefreshCode(sid){
-  if(isRefreshingCode)return;
+  if(isRefreshingCode) return;
   isRefreshingCode=true;
   try{
-    log('info','Auto-refreshing pairing code...');
+    log('info','Fast-refreshing pairing code...');
     const res=await fetch('/api/pair/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:sid})});
     const d=await res.json();
     if(d.paired){
       document.getElementById('codeValue').textContent='PAIRED ✓';
       stopCodeCountdown();
       const el=document.getElementById('codeCountdown');
-      if(el)el.textContent='✅ Paired!';
+      if(el) el.textContent='✅ Paired!';
       log('vip','👑 Session '+sid+' paired!');
-      setTimeout(refreshSessions,500);
+      setTimeout(refreshSessions,400);
       return;
     }
-    if(d.success&&d.code){
+    if(d.success && d.code){
+      currentCodeText=d.code;
       document.getElementById('codeValue').textContent=d.code;
       log('ok','Code refreshed: '+d.code);
       startCodeCountdown(sid);
     }else{
       log('warn','Refresh: '+(d.error||'unknown'));
-      setTimeout(()=>autoRefreshCode(sid),3000);
+      setTimeout(()=>autoRefreshCode(sid),2500);
     }
   }catch(e){
     log('err','Refresh error: '+e.message);
-    setTimeout(()=>autoRefreshCode(sid),5000);
+    setTimeout(()=>autoRefreshCode(sid),3500);
   }finally{isRefreshingCode=false;}
 }
 
 async function manualRefreshCode(){
-  if(!activePairingSessionId){log('warn','No active pairing');return;}
+  if(!activePairingSessionId){toast('No active pairing');return;}
   stopCodeCountdown();
   const el=document.getElementById('codeCountdown');
-  if(el)el.textContent='Refreshing...';
+  if(el) el.textContent='Refreshing...';
   await autoRefreshCode(activePairingSessionId);
 }
 
 async function showQR(){
-  if(!activePairingSessionId){log('warn','Pehle Get Pairing Code dabao');return;}
+  if(!activePairingSessionId){toast('Generate pairing first');return;}
   try{
     const res=await fetch('/api/qr?sessionId='+encodeURIComponent(activePairingSessionId));
     const d=await res.json();
-    if(d.paired){log('info','Already paired');return;}
-    if(!d.success||!d.qrDataUrl){log('warn','QR not ready — wait');setTimeout(showQR,3000);return;}
+    if(d.paired){toast('Already paired');return;}
+    if(!d.success||!d.qrDataUrl){
+      toast('QR warming up...');
+      setTimeout(showQR,2500);
+      return;
+    }
     document.getElementById('qrBox').style.display='block';
     document.getElementById('qrSessionLabel').textContent='Session '+activePairingSessionId;
     document.getElementById('qrImg').src=d.qrDataUrl;
-    log('info','QR shown');
-    if(qrRefreshTimer)clearTimeout(qrRefreshTimer);
-    qrRefreshTimer=setTimeout(()=>{if(document.getElementById('qrBox').style.display==='block')showQR();},30000);
+    log('info','QR ready — scan in WhatsApp');
+    if(qrRefreshTimer) clearTimeout(qrRefreshTimer);
+    qrRefreshTimer=setTimeout(()=>{
+      if(document.getElementById('qrBox').style.display==='block') showQR();
+    },28000);
   }catch(e){log('err','QR error: '+e.message);}
 }
 
@@ -378,24 +572,28 @@ async function startPair(){
   const btn=document.getElementById('pairBtn');
   const msgEl=document.getElementById('pairMsg');
   const codeSection=document.getElementById('codeSection');
-  if(!phone||!/^\d{10,15}$/.test(phone)){showMsg(msgEl,'err','Enter valid number (10-15 digits)');return;}
+  if(!phone||!/^\d{10,15}$/.test(phone)){showMsg(msgEl,'err','Enter valid number with country code');return;}
   stopCodeCountdown();
   document.getElementById('qrBox').style.display='none';
   if(qrRefreshTimer){clearTimeout(qrRefreshTimer);qrRefreshTimer=null;}
-  btn.disabled=true;btn.textContent='Generating...';showMsg(msgEl,'','');
+  btn.disabled=true; btn.textContent='Generating...'; showMsg(msgEl,'','');
   try{
     const res=await fetch('/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone,sessionId:sid})});
     const data=await res.json();
-    if(!data.success)throw new Error(data.error||'Failed');
+    if(!data.success){
+      if(data.paired){showMsg(msgEl,'ok','Already paired');return;}
+      throw new Error(data.error||'Failed');
+    }
     activePairingSessionId=sid;
     codeSection.classList.remove('hidden');
     document.getElementById('codeSessionLabel').textContent='Session '+sid;
+    currentCodeText=data.code||'';
     document.getElementById('codeValue').textContent=data.code||'Generating...';
-    showMsg(msgEl,'ok','Pairing started — auto-refresh ON');
-    if(data.code)startCodeCountdown(sid);
-    setTimeout(refreshSessions,1000);
+    showMsg(msgEl,'ok','Pairing live — enter code fast (auto-refresh ON)');
+    if(data.code) startCodeCountdown(sid);
+    setTimeout(refreshSessions,400);
   }catch(e){showMsg(msgEl,'err',e.message);}
-  finally{btn.disabled=false;btn.textContent='Get Pairing Code';}
+  finally{btn.disabled=false;btn.textContent='⚡ Generate Pairing Code';}
 }
 
 async function refreshSessions(){
@@ -409,6 +607,7 @@ async function refreshSessions(){
     renderSenderPool();
     document.getElementById('statSessions').textContent=allSessions.length;
     document.getElementById('statPaired').textContent=allSessions.filter(s=>s.paired).length;
+    document.getElementById('statRunning').textContent=allSessions.filter(s=>s.bulkRunning).length;
 
     if(activePairingSessionId){
       const targetSess=allSessions.find(s=>s.id===activePairingSessionId);
@@ -417,7 +616,7 @@ async function refreshSessions(){
           document.getElementById('codeValue').textContent='PAIRED ✓';
           stopCodeCountdown();
           const el=document.getElementById('codeCountdown');
-          if(el)el.textContent='✅ Paired!';
+          if(el) el.textContent='✅ Paired!';
           showMsg(document.getElementById('pairMsg'),'ok','Session '+activePairingSessionId+' paired!');
           document.getElementById('qrBox').style.display='none';
           activePairingSessionId=null;
@@ -425,12 +624,13 @@ async function refreshSessions(){
           document.getElementById('codeSection').classList.remove('hidden');
           document.getElementById('codeSessionLabel').textContent='Session '+targetSess.id;
           if(document.getElementById('codeValue').textContent!==targetSess.code){
+            currentCodeText=targetSess.code;
             document.getElementById('codeValue').textContent=targetSess.code;
-            if(!codeTimer||codeSessionActive!==targetSess.id)startCodeCountdown(targetSess.id);
+            if(!codeTimer||codeSessionActive!==targetSess.id) startCodeCountdown(targetSess.id);
           }
         }else if(targetSess.error){
           showMsg(document.getElementById('pairMsg'),'err',targetSess.error);
-          if(codeTimer)stopCodeCountdown();
+          if(codeTimer) stopCodeCountdown();
         }
       }
     }
@@ -439,8 +639,11 @@ async function refreshSessions(){
 
 function syncSenderPool(){
   const pairedIds=new Set(allSessions.filter(s=>s.paired).map(s=>s.id));
-  [...selectedSenderIds].forEach(id=>{if(!pairedIds.has(id))selectedSenderIds.delete(id);});
-  if(!senderPoolInitialized&&pairedIds.size>0){pairedIds.forEach(id=>selectedSenderIds.add(id));senderPoolInitialized=true;}
+  [...selectedSenderIds].forEach(id=>{if(!pairedIds.has(id)) selectedSenderIds.delete(id);});
+  if(!senderPoolInitialized && pairedIds.size>0){
+    pairedIds.forEach(id=>selectedSenderIds.add(id));
+    senderPoolInitialized=true;
+  }
 }
 
 function renderSenderPool(){
@@ -450,10 +653,13 @@ function renderSenderPool(){
   if(!paired.length){box.innerHTML='<div class="empty">No paired numbers</div>';return;}
   box.innerHTML=paired.map(s=>{
     const checked=selectedSenderIds.has(s.id)?' checked':'';
-    return '<label class="sender-check-item"><input type="checkbox"'+checked+' onchange="toggleSenderPool(\''+escapeHtml(s.id)+'\',this.checked)"/><div class="group-info"><div class="group-name">Session '+escapeHtml(s.id)+' — '+escapeHtml(s.phoneMasked||'—')+'</div><div class="group-jid">👑 VIP Ready</div></div></label>';
+    return '<label class="sender-check-item"><input type="checkbox"'+checked+' onchange="toggleSenderPool(\''+escapeHtml(s.id)+'\',this.checked)"/><div class="group-info"><div class="group-name">Session '+escapeHtml(s.id)+' — '+escapeHtml(s.phoneMasked||'—')+'</div><div class="group-jid">'+(s.bulkRunning?'🔥 RUNNING':'👑 VIP READY')+'</div></div></label>';
   }).join('');
 }
-function toggleSenderPool(sid,checked){if(checked)selectedSenderIds.add(sid);else selectedSenderIds.delete(sid);document.getElementById('senderPoolCount').textContent=selectedSenderIds.size+' selected';}
+function toggleSenderPool(sid,checked){
+  if(checked) selectedSenderIds.add(sid); else selectedSenderIds.delete(sid);
+  document.getElementById('senderPoolCount').textContent=selectedSenderIds.size+' selected';
+}
 function selectAllSenderPool(){allSessions.filter(s=>s.paired).forEach(s=>selectedSenderIds.add(s.id));senderPoolInitialized=true;renderSenderPool();}
 function clearSenderPool(){selectedSenderIds.clear();senderPoolInitialized=true;renderSenderPool();}
 
@@ -461,7 +667,7 @@ function renderSessions(){
   const listEl=document.getElementById('sessionsList');
   if(!allSessions.length){listEl.innerHTML='<div class="empty">No sessions yet</div>';return;}
   listEl.innerHTML=allSessions.map(s=>{
-    const cls=s.paired?'session-item active':'session-item';
+    const cls='session-item '+(s.paired?'active ':'')+(s.bulkRunning?'running':'');
     let statusBadge=s.paired?'👑 VIP Paired':(s.connecting?'⏳ Connecting':(s.code?'🔑 '+s.code:'❌ Idle'));
     let phoneTxt=s.phoneMasked||'—';
     let healBadge=(s.healCount>0)?' <span style="color:#ff9de0">🩹'+s.healCount+'</span>':'';
@@ -472,10 +678,24 @@ function renderSessions(){
         const bSec=Math.floor((Date.now()-s.bulkStartedAt)/1000);
         bulkTxt=String(Math.floor(bSec/3600)).padStart(2,'0')+':'+String(Math.floor((bSec%3600)/60)).padStart(2,'0')+':'+String(bSec%60).padStart(2,'0');
       }
-      bulkHtml='<div style="margin-top:8px;padding:8px 10px;background:linear-gradient(90deg,rgba(212,175,55,.15),rgba(255,0,60,.1));border:1px solid rgba(212,175,55,.4);border-radius:8px;font-size:11px"><div style="color:#ffd700;font-weight:700">👑 VIP BULK — '+bulkTxt+'</div><div style="color:#9a9aab;margin-top:2px">📤 '+s.bulkSent+' | ❌ '+s.bulkFailed+' | 🔁 '+s.bulkCycle+' | 🩹 '+s.workerRestarts+'</div></div>';
+      bulkHtml='<div style="margin-top:7px;padding:7px 9px;background:linear-gradient(90deg,rgba(245,208,97,.12),rgba(255,8,68,.12));border:1px solid rgba(245,208,97,.4);border-radius:8px;font-size:10px"><div style="color:var(--gold);font-weight:800">🔥 BULK RUNNING — '+bulkTxt+'</div><div style="color:#9a9aab">📤 '+s.bulkSent+' | ❌ '+s.bulkFailed+' | 🔁 '+s.bulkCycle+'</div></div>';
     }
-    return '<div class="'+cls+'"><div class="session-info"><div class="session-name">Session '+escapeHtml(s.id)+' — '+escapeHtml(phoneTxt)+healBadge+'</div><div class="session-phone">'+statusBadge+'</div>'+(s.error&&!s.paired?'<div style="color:#ff6b6b;font-size:11px;margin-top:3px">'+escapeHtml(s.error)+'</div>':'')+bulkHtml+'</div><div class="session-actions">'+(s.paired?'<button class="ghost" onclick="askPassword(\''+escapeHtml(s.id)+'\',\'logout\')">Logout</button>':'')+(s.bulkRunning?'<button class="danger" style="margin-top:6px" onclick="askPassword(\''+escapeHtml(s.id)+'\',\'stop\')">Stop</button>':'')+'</div></div>';
+    return '<div class="'+cls+'"><div class="session-info"><div class="session-name">Session '+escapeHtml(s.id)+' — '+escapeHtml(phoneTxt)+healBadge+'</div><div class="session-phone">'+statusBadge+'</div>'+(s.error&&!s.paired?'<div style="color:#ff6b6b;font-size:10px;margin-top:2px">'+escapeHtml(s.error)+'</div>':'')+bulkHtml+'</div><div class="session-actions">'+
+      (s.paired?'<button class="gold" onclick="quickBulk(\''+escapeHtml(s.id)+'\')">⚡ Bulk</button>':'')+
+      (s.paired?'<button class="ghost" onclick="askPassword(\''+escapeHtml(s.id)+'\',\'logout\')">Logout</button>':'')+
+      (s.bulkRunning?'<button class="danger" onclick="askPassword(\''+escapeHtml(s.id)+'\',\'stop\')">Stop</button>':'')+
+      '</div></div>';
   }).join('');
+}
+
+function quickBulk(sid){
+  const sel=document.getElementById('sessionSelect');
+  if(![...sel.options].some(o=>o.value===sid)){
+    toast('Session not in bulk list yet');
+  }
+  sel.value=sid;
+  switchTab('nexus');
+  onSessionSelectChange();
 }
 
 function renderSessionDropdown(){
@@ -483,28 +703,45 @@ function renderSessionDropdown(){
   const pairedSessions=allSessions.filter(s=>s.paired);
   if(!pairedSessions.length){sel.innerHTML='<option value="">-- No paired sessions --</option>';return;}
   const oldVal=sel.value;
-  sel.innerHTML=pairedSessions.map(s=>'<option value="'+escapeHtml(s.id)+'">Session '+escapeHtml(s.id)+' — '+escapeHtml(s.phoneMasked||'')+'</option>').join('');
-  if(oldVal&&pairedSessions.some(s=>s.id===oldVal))sel.value=oldVal;
+  sel.innerHTML=pairedSessions.map(s=>'<option value="'+escapeHtml(s.id)+'">Session '+escapeHtml(s.id)+' — '+escapeHtml(s.phoneMasked||'')+(s.bulkRunning?' 🔥':'')+'</option>').join('');
+  if(oldVal&&pairedSessions.some(s=>s.id===oldVal)) sel.value=oldVal;
+}
+
+function onSessionSelectChange(){
+  updateStartStopButtonsForSelected();
+  pollStats();
+}
+
+function updateStartStopButtonsForSelected(){
+  const sid=document.getElementById('sessionSelect').value;
+  const sess=allSessions.find(s=>s.id===sid);
+  const startBtn=document.getElementById('startBtn');
+  const stopBtn=document.getElementById('stopBtn');
+  if(!startBtn||!stopBtn) return;
+  const running=!!(sess&&sess.bulkRunning);
+  startBtn.disabled=running;
+  stopBtn.disabled=!running;
 }
 
 async function askPassword(sid,action){
-  const pwd=prompt('🔐 Enter STOP PASSWORD to '+(action==='stop'?'🛑 STOP VIP bulk':'🔓 LOGOUT')+' on Session '+sid+':');
-  if(pwd===null)return;
+  const pwd=prompt('🔐 Enter VIP PASSWORD to '+(action==='stop'?'🛑 STOP bulk':'🔓 LOGOUT')+' Session '+sid+':');
+  if(pwd===null) return;
   if(!pwd.trim()){alert('Password required');return;}
   try{
     if(action==='stop'){
       const res=await fetch('/api/bulk/stop',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:sid,password:pwd.trim()})});
       const d=await res.json();
-      if(!d.success)throw new Error(d.error||'Failed');
+      if(!d.success) throw new Error(d.error||'Failed');
       log('warn','🛑 Stop requested for Session '+sid);
-      setTimeout(refreshSessions,1200);
+      toast('Stopped Session '+sid);
+      setTimeout(refreshSessions,600);
     }else if(action==='logout'){
-      if(!confirm('Logout Session '+sid+'?'))return;
+      if(!confirm('Logout Session '+sid+'?')) return;
       const res=await fetch('/api/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:sid,password:pwd.trim()})});
       const d=await res.json();
-      if(!d.success)throw new Error(d.error||'Failed');
+      if(!d.success) throw new Error(d.error||'Failed');
       log('warn','Logged out Session '+sid);
-      setTimeout(refreshSessions,1000);
+      setTimeout(refreshSessions,600);
     }
   }catch(e){alert('❌ '+e.message);}
 }
@@ -518,7 +755,7 @@ async function fetchGroupsForBulk(){
   try{
     const res=await fetch('/api/groups?sessionId='+sid);
     const d=await res.json();
-    if(!d.success)throw new Error(d.error||'Failed');
+    if(!d.success) throw new Error(d.error||'Failed');
     currentSessionGroups=d.groups||[];
     renderBulkGroups();
     log('info','Fetched '+currentSessionGroups.length+' groups');
@@ -534,7 +771,11 @@ function renderBulkGroups(){
     return '<label class="group-item'+sel+'" data-jid="'+escapeHtml(g.id)+'"><input type="checkbox"'+checked+' onchange="toggleBulkGroup(\''+escapeHtml(g.id)+'\',this.checked)"/><div class="group-info"><div class="group-name">'+escapeHtml(g.name||'(no name)')+'</div><div class="group-jid">'+escapeHtml(g.id)+'</div></div></label>';
   }).join('');
 }
-function toggleBulkGroup(jid,checked){if(checked)bulkSelected.add(jid);else bulkSelected.delete(jid);document.getElementById('bulkGroupsCount').textContent=bulkSelected.size+' selected';document.querySelectorAll('#bulkGroupsList .group-item').forEach(el=>{if(el.dataset.jid===jid)el.classList.toggle('selected',checked);});}
+function toggleBulkGroup(jid,checked){
+  if(checked)bulkSelected.add(jid); else bulkSelected.delete(jid);
+  document.getElementById('bulkGroupsCount').textContent=bulkSelected.size+' selected';
+  document.querySelectorAll('#bulkGroupsList .group-item').forEach(el=>{if(el.dataset.jid===jid)el.classList.toggle('selected',checked);});
+}
 function selectAllBulkGroups(){currentSessionGroups.forEach(g=>bulkSelected.add(g.id));renderBulkGroups();}
 function clearBulkGroups(){bulkSelected.clear();renderBulkGroups();}
 
@@ -546,20 +787,20 @@ document.getElementById('fileInput').addEventListener('change',(e)=>{
 async function startServer(){
   const sid=document.getElementById('sessionSelect').value;
   const senderIds=[...selectedSenderIds];
-  if(!sid&&!senderIds.length){alert('Select at least one paired number');return;}
+  if(!sid){alert('Select a paired session first');return;}
   const file=document.getElementById('fileInput').files[0];
-  if(!file){alert('Upload .txt file');return;}
+  if(!file){alert('Upload .txt messages file');return;}
   const hasGroups=bulkSelected.size>0;
   const numsRaw=document.getElementById('numbersInput').value.trim();
   const hasNums=numsRaw.length>0;
   if(!hasGroups&&!hasNums){alert('Add numbers or select groups');return;}
-  let delay=parseInt(document.getElementById('delayInput').value)||10;if(delay<3)delay=3;
-  const startBtn=document.getElementById('startBtn');const stopBtn=document.getElementById('stopBtn');
-  startBtn.disabled=true;startBtn.textContent='Starting...';
+  let delay=parseInt(document.getElementById('delayInput').value)||10; if(delay<3) delay=3;
+  const startBtn=document.getElementById('startBtn'); const stopBtn=document.getElementById('stopBtn');
+  startBtn.disabled=true; startBtn.textContent='Starting...';
   const finalSenderIds=senderIds.length?senderIds:[sid];
   const fd=new FormData();
   fd.append('file',file);
-  fd.append('sessionId',sid||finalSenderIds[0]);
+  fd.append('sessionId',sid);
   fd.append('senderIds',JSON.stringify(finalSenderIds));
   fd.append('groupIds',JSON.stringify([...bulkSelected]));
   fd.append('numbers',numsRaw);
@@ -571,15 +812,17 @@ async function startServer(){
   try{
     const res=await fetch('/api/bulk/start',{method:'POST',body:fd});
     const d=await res.json();
-    if(!d.success)throw new Error(d.error||'Failed');
-    log('vip','👑 VIP Bulk started with '+d.senderCount+' sender(s) — '+d.total+' msgs, '+d.totalTargets+' targets');
+    if(!d.success) throw new Error(d.error||'Failed');
+    log('vip','👑 VIP Bulk started on S'+sid+' — '+d.senderCount+' sender(s), '+d.total+' msgs, '+d.totalTargets+' targets');
+    toast('🚀 Session '+sid+' bulk started');
     stopBtn.disabled=false;
   }catch(e){log('err','Start failed: '+e.message);alert('Start failed: '+e.message);}
-  finally{startBtn.disabled=false;startBtn.textContent='▶ Start VIP Bulk';}
+  finally{startBtn.disabled=false; startBtn.textContent='▶ Start VIP Bulk';}
 }
 
 async function stopTask(){
-  const sid=document.getElementById('sessionSelect').value||([...selectedSenderIds][0]||'1');
+  const sid=document.getElementById('sessionSelect').value;
+  if(!sid){alert('Select a session first');return;}
   askPassword(sid,'stop');
 }
 
@@ -587,10 +830,7 @@ async function runCleanupNow(){
   try{
     const res=await fetch('/api/cleanup/run',{method:'POST'});
     const d=await res.json();
-    if(d.success){
-      log('heal','🧹 Manual cleanup done: '+JSON.stringify(d.stats));
-      pollStats();
-    }
+    if(d.success){log('heal','🧹 Cleanup done: '+JSON.stringify(d.stats)); toast('🧹 Cleanup done'); pollHealth();}
   }catch(e){log('err','Cleanup error: '+e.message);}
 }
 
@@ -600,37 +840,37 @@ async function pollStats(){
     const res=await fetch('/api/bulk/status-all');
     const d=await res.json();
     document.getElementById('statUptime').textContent=d.uptimeFormatted||'00:00:00';
-    const runningSess=d.sessions.find(s=>s.bulk&&s.bulk.running);
+
     const sid=document.getElementById('sessionSelect').value;
-    const targetSess=runningSess||d.sessions.find(s=>s.id===sid);
+    const targetSess=d.sessions.find(s=>s.id===sid) || d.sessions.find(s=>s.bulk&&s.bulk.running);
     if(targetSess){
       const b=targetSess.bulk||{};
-      document.getElementById('statStatus').textContent=b.running?'👑 VIP Running':'Idle';
+      document.getElementById('statStatus').textContent=b.running?'👑 RUNNING':'Idle';
       document.getElementById('statStatus').style.color=b.running?'#ffd700':'#fff';
       document.getElementById('statSent').textContent=b.sent||0;
       document.getElementById('statFailed').textContent=b.failed||0;
       document.getElementById('statCycle').textContent=b.cycle||0;
       document.getElementById('statTargets').textContent=b.totalTargets||0;
       document.getElementById('statRemaining').textContent=b.remaining||0;
-      document.getElementById('statCurTarget').textContent=(b.currentTarget||'—').slice(0,25);
+      document.getElementById('statCurTarget').textContent=(b.currentTarget||'—').slice(0,24);
       const pct=(b.total&&b.total>0)?Math.round(((b.total-b.remaining)/b.total)*100):0;
       document.getElementById('statProgress').textContent=pct+'%';
       document.getElementById('progBar').style.width=pct+'%';
-      const startBtn=document.getElementById('startBtn');const stopBtn=document.getElementById('stopBtn');
-      if(b.running){startBtn.disabled=true;stopBtn.disabled=false;}else{startBtn.disabled=false;stopBtn.disabled=true;}
     }
+    updateStartStopButtonsForSelected();
+
     if(d.logs&&d.logs.length){
       const box=document.getElementById('logBox');
       d.logs.forEach(l=>{
         if(l.id>lastLogId){
-          const el=document.createElement('div');el.className='line '+(l.type||'info');
+          const el=document.createElement('div'); el.className='line '+(l.type||'info');
           el.innerHTML='<span class="t">['+new Date(l.ts).toLocaleTimeString()+']</span>'+escapeHtml(l.msg);
           box.appendChild(el);
         }
       });
       lastLogId=d.logs[d.logs.length-1].id;
       box.scrollTop=box.scrollHeight;
-      while(box.children.length>500)box.removeChild(box.firstChild);
+      while(box.children.length>500) box.removeChild(box.firstChild);
     }
   }catch(e){}
 }
@@ -641,12 +881,11 @@ async function pollHealth(){
     const d=await res.json();
     if(d.memory) document.getElementById('statMem').textContent=d.memory.rssMB+' MB';
     if(d.stats) document.getElementById('statCleanup').textContent=d.stats.totalRuns||0;
-    if(typeof d.logsCount==='number') document.getElementById('statLogs').textContent=d.logsCount;
   }catch(e){}
 }
 
-setInterval(refreshSessions,2500);
-setInterval(pollStats,1500);
+setInterval(refreshSessions,2200);
+setInterval(pollStats,1200);
 setInterval(pollHealth,5000);
 refreshSessions();
 pollStats();
