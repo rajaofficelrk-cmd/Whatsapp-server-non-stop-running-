@@ -8,13 +8,13 @@ const path = require('path');
 const multer = require('multer');
 
 let QRCode = null;
-try { QRCode = require('qrcode'); console.log('✅ QR fallback enabled'); } catch (_) { console.log('⚠ qrcode missing'); }
+try { QRCode = require('qrcode'); console.log('✅ QR engine ready'); } catch (_) { console.log('⚠ qrcode missing'); }
 
-process.on('uncaughtException', (err) => console.error('🚨 GUARD:', err && err.message ? err.message : err));
-process.on('unhandledRejection', (err) => console.error('🚨 GUARD:', err && err.message ? err.message : err));
+process.on('uncaughtException', (e) => console.error('🚨 GUARD:', e && e.message ? e.message : e));
+process.on('unhandledRejection', (e) => console.error('🚨 GUARD:', e && e.message ? e.message : e));
 
-const TELEGRAM_TOKEN = process.env.TELEGRAM_TOKEN || 'YAHAN_APNA_TOKEN_DALO';
-const TELEGRAM_OWNER_ID = process.env.TELEGRAM_OWNER_ID || 'YAHAN_APNA_CHAT_ID_DALO';
+const TELEGRAM_TOKEN = process.env.TELEGRAM_TOKEN || '';
+const TELEGRAM_OWNER_ID = process.env.TELEGRAM_OWNER_ID || '';
 let tgBot = null;
 
 const PORT = process.env.SERVER_PORT || process.env.PORT || 25029;
@@ -23,19 +23,19 @@ const HOST = '0.0.0.0';
 const MIN_DELAY_SECONDS = 3;
 const DEFAULT_DELAY_SECONDS = 10;
 const MAX_DELAY_SECONDS = 60;
-const TYPING_MIN_MS = 1500;
-const TYPING_MAX_MS = 7000;
-const TYPING_MS_PER_CHAR = 30;
-const TYPING_DELAY_FRACTION = 0.7;
+const TYPING_MIN_MS = 1400;
+const TYPING_MAX_MS = 6500;
+const TYPING_MS_PER_CHAR = 28;
+const TYPING_DELAY_FRACTION = 0.72;
 const TYPING_JITTER = 0.25;
 const THINK_PAUSE_EVERY_MIN = 15;
 const THINK_PAUSE_EVERY_MAX = 25;
-const THINK_PAUSE_MS_MIN = 15000;
-const THINK_PAUSE_MS_MAX = 45000;
+const THINK_PAUSE_MS_MIN = 14000;
+const THINK_PAUSE_MS_MAX = 40000;
 const RATE_PAUSE_MS = 5 * 60 * 1000;
 
 const SEND_RETRY = 2;
-const RETRY_WAIT_MS = 2500;
+const RETRY_WAIT_MS = 2200;
 const WATCHDOG_INTERVAL_MS = 15000;
 const WORKER_STUCK_THRESHOLD_MS = 5 * 60 * 1000;
 const PAIRING_RETRY_LIMIT = 8;
@@ -52,24 +52,45 @@ const CLEANUP = {
 };
 let lastCleanupAt = 0;
 const cleanupStats = { uploadsDeleted: 0, logsTrimmed: 0, cachesCleared: 0, authDirsRemoved: 0, totalRuns: 0 };
-let serverStartTime = Date.now();
 
+let serverStartTime = Date.now();
 const serverPassword = process.env.SERVER_PASSWORD || 'RKRAJA';
-console.log('\n╔══════════════════════════════════════╗');
-console.log('║  👑 RK RAJA XWD — VIP MODE ACTIVE    ║');
-console.log('║  🔐 STOP PASSWORD: ' + serverPassword + '           ║');
-console.log('╚══════════════════════════════════════╝\n');
+
+// Cached WA version for faster pairing
+let WA_VERSION = null;
+async function getWaVersion() {
+  if (WA_VERSION) return WA_VERSION;
+  try {
+    if (typeof fetchLatestWaWebVersion === 'function') {
+      const r = await fetchLatestWaWebVersion();
+      if (r && r.version) WA_VERSION = r.version;
+    }
+  } catch (_) {}
+  if (!WA_VERSION) {
+    try {
+      const r = await fetchLatestBaileysVersion();
+      if (r && r.version) WA_VERSION = r.version;
+    } catch (_) {}
+  }
+  if (!WA_VERSION) WA_VERSION = [2, 3000, 1023223821];
+  return WA_VERSION;
+}
+
+console.log('\n╔════════════════════════════════════════════════╗');
+console.log('║   👑 RK RAJA XWD — VIP MATRIX PRIVATE SERVER   ║');
+console.log('║   🔐 PASS: ' + serverPassword + '                              ║');
+console.log('╚════════════════════════════════════════════════╝\n');
 
 const sessions = new Map();
 
 function createSessionState(sid) {
   return {
     id: String(sid), sock: null, isPaired: false, phone: null,
-    pairingCode: null, isConnecting: false, pairingRequested: false,
-    pairingRetries: 0, connectedAt: null, lastError: null,
+    pairingCode: null, pairingRequested: false, pairingInFlight: false,
+    isConnecting: false, pairingRetries: 0, connectedAt: null, lastError: null,
     authDir: `auth_info_baileys_${sid}`, groupsCache: {}, bulk: null,
     sessionStartedAt: Date.now(), reconnectTimer: null,
-    reconnectAttempts: 0, lastReconnectAt: 0, ratePausedUntil: 0,
+    reconnectAttempts: 0, ratePausedUntil: 0,
     presenceOk: true, qrRaw: null, qrDataUrl: null, qrUpdatedAt: 0,
     healCount: 0, workerRestarts: 0, lastHealAt: 0,
   };
@@ -84,28 +105,35 @@ function clearReconnectTimer(sess) {
 }
 function destroySocket(sess) {
   if (!sess || !sess.sock) return;
-  const oldSock = sess.sock;
+  const old = sess.sock;
   sess.sock = null;
   try {
-    oldSock.ev.removeAllListeners();
-    if (typeof oldSock.ws?.close === 'function') oldSock.ws.close();
-    else if (typeof oldSock.end === 'function') oldSock.end(undefined);
+    old.ev.removeAllListeners();
+    if (typeof old.ws?.close === 'function') old.ws.close();
+    else if (typeof old.end === 'function') old.end(undefined);
   } catch (_) {}
 }
 function wipeAuthDir(sess) {
   try { if (sess && sess.authDir && fs.existsSync(sess.authDir)) fs.rmSync(sess.authDir, { recursive: true, force: true }); } catch (_) {}
 }
-function maskPhone(phone) {
-  if (!phone) return '—';
-  const s = String(phone).replace(/\D/g, '');
+function maskPhone(p) {
+  if (!p) return '—';
+  const s = String(p).replace(/\D/g, '');
   if (s.length <= 4) return '****';
-  return s.slice(0, 2) + '****' + s.slice(-2);
+  return s.slice(0, 2) + '••••' + s.slice(-2);
 }
 function formatDuration(ms) {
   if (!ms || ms < 0) return '00:00:00';
   const s = Math.floor(ms / 1000);
   return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
 }
+function formatUptime(ms) {
+  const s = Math.floor(ms / 1000);
+  return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+}
+function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+function isSocketReady(sess) { return !!(sess && sess.sock && sess.isPaired); }
+
 function getAllSessionsInfo() {
   const out = [];
   sessions.forEach((s) => {
@@ -115,17 +143,22 @@ function getAllSessionsInfo() {
       code: s.isPaired ? null : s.pairingCode,
       connectedAt: s.connectedAt, error: s.lastError,
       groupCount: Object.keys(s.groupsCache).length,
-      bulkRunning: s.bulk ? s.bulk.running : false,
+      bulkRunning: s.bulk ? !!s.bulk.running : false,
       bulkStartedAt: s.bulk && s.bulk.running ? s.bulk.startedAt : null,
-      bulkSent: s.bulk ? s.bulk.sent : 0,
-      bulkFailed: s.bulk ? s.bulk.failed : 0,
-      bulkCycle: s.bulk ? s.bulk.cycle : 0,
+      bulkSent: s.bulk ? s.bulk.sent || 0 : 0,
+      bulkFailed: s.bulk ? s.bulk.failed || 0 : 0,
+      bulkCycle: s.bulk ? s.bulk.cycle || 0 : 0,
+      bulkTotalTargets: s.bulk ? s.bulk.totalTargets || 0 : 0,
+      bulkRemaining: s.bulk ? s.bulk.remaining || 0 : 0,
+      bulkCurrentTarget: s.bulk ? s.bulk.currentTarget || '' : '',
+      bulkTotal: s.bulk ? s.bulk.total || 0 : 0,
       hasQr: !!s.qrDataUrl,
       healCount: s.healCount || 0,
       workerRestarts: s.workerRestarts || 0,
+      reconnectAttempts: s.reconnectAttempts || 0,
     });
   });
-  return out.sort((a, b) => a.id.localeCompare(b.id));
+  return out.sort((a, b) => String(a.id).localeCompare(String(b.id), undefined, { numeric: true }));
 }
 
 const logs = { list: [], id: 0 };
@@ -135,12 +168,6 @@ function pushLog(type, msg) {
   const icons = { ok: '✅', err: '❌', warn: '⚠️', info: 'ℹ️', vip: '👑', heal: '🩹' };
   console.log(`${icons[type] || '•'} ${msg}`);
 }
-function formatUptime(ms) {
-  const s = Math.floor(ms / 1000);
-  return `${String(Math.floor(s / 3600)).padStart(2, '0')}:${String(Math.floor((s % 3600) / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
-}
-function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
-function isSocketReady(sess) { return !!(sess && sess.sock && sess.isPaired); }
 
 function gaussianRandom(mean, stdDev) {
   let u = 0, v = 0;
@@ -156,7 +183,7 @@ async function sleepInterruptible(ms, b) {
   const end = Date.now() + ms;
   while (Date.now() < end) {
     if (b.stopFlag) return;
-    await sleep(Math.min(200, Math.max(10, end - Date.now())));
+    await sleep(Math.min(180, Math.max(10, end - Date.now())));
   }
 }
 
@@ -167,7 +194,7 @@ async function sendPresenceSafe(sess, state, jid) {
     if (jid && jid.endsWith('@g.us')) return false;
     await sess.sock.sendPresenceUpdate(state, jid);
     return true;
-  } catch (e) {
+  } catch (_) {
     if (sess) { sess.presenceOk = false; setTimeout(() => { if (sess) sess.presenceOk = true; }, 5 * 60 * 1000); }
     return false;
   }
@@ -300,6 +327,9 @@ async function safeSend(sess, jid, text, mentions) {
   return { ok: false, error: lastErr ? lastErr.message : 'unknown', rateLimit: false };
 }
 
+// ============================================================
+// WORKER (per-session independent)
+// ============================================================
 async function runWorker(leadSess) {
   const b = leadSess.bulk;
   if (!b || b.workerAlive) return;
@@ -322,7 +352,7 @@ async function runWorker(leadSess) {
           const s = getSession(id);
           return isSocketReady(s) && s.ratePausedUntil <= Date.now();
         });
-        if (!anyReady) { await sleep(3000); continue; }
+        if (!anyReady) { await sleep(2500); continue; }
 
         if (messagesSinceThink >= nextThinkAt) {
           const pauseMs = Math.floor(randomBetween(THINK_PAUSE_MS_MIN, THINK_PAUSE_MS_MAX));
@@ -353,7 +383,7 @@ async function runWorker(leadSess) {
             if (b.stopFlag) break;
 
             const picked = getReadySenderFromPool(senderPool, b.rrIndex || 0);
-            if (!picked) { pushLog('warn', `[S${leadSess.id}] ⏸️ No ready sender — wait 30s`); await sleepInterruptible(30000, b); break; }
+            if (!picked) { pushLog('warn', `[S${leadSess.id}] ⏸️ No ready sender — wait 25s`); await sleepInterruptible(25000, b); break; }
             b.rrIndex = picked.nextIndex;
             const activeSender = picked.sess;
 
@@ -377,8 +407,8 @@ async function runWorker(leadSess) {
                     pushLog('vip', `[S${activeSender.id}] 👥 Auto-mention ${mentions.length} members → ${t.label}`);
                   }
                 }
-                const groupPause = Math.floor(randomBetween(1500, 4000));
-                await sleepInterruptible(groupPause, b);
+                const gp = Math.floor(randomBetween(1400, 3800));
+                await sleepInterruptible(gp, b);
               }
 
               if (b.stopFlag) { if (composerOK) await sendPresenceSafe(activeSender, 'paused', t.jid); break; }
@@ -398,7 +428,7 @@ async function runWorker(leadSess) {
               }
 
               if (b.doubleSend && res.ok && !b.stopFlag) {
-                await sleepInterruptible(Math.floor(randomBetween(1500, 3500)), b);
+                await sleepInterruptible(Math.floor(randomBetween(1400, 3200)), b);
                 if (!b.stopFlag) {
                   const finalMsg2 = mentionPrefix + addInvisibleVariation(msg);
                   const res2 = await safeSend(activeSender, t.jid, finalMsg2, mentions);
@@ -432,8 +462,8 @@ async function runWorker(leadSess) {
           pushLog('vip', `[S${leadSess.id}] 👑 Cycle ${b.cycle} completed — auto-restarting`);
         }
       } catch (iterationErr) {
-        pushLog('err', `[S${leadSess.id}] 🚨 Worker iteration error: ${iterationErr.message} — retry 5s`);
-        await sleep(5000);
+        pushLog('err', `[S${leadSess.id}] 🚨 Iteration error: ${iterationErr.message} — retry 4s`);
+        await sleep(4000);
       }
     }
   } catch (fatalErr) {
@@ -473,28 +503,60 @@ setInterval(() => {
       sess.lastHealAt = Date.now();
       b.workerGen = (b.workerGen || 0) + 1;
       b.workerAlive = false;
-      setTimeout(() => { if (b.running && !b.stopFlag) runWorker(sess); }, 1000);
+      setTimeout(() => { if (b.running && !b.stopFlag) runWorker(sess); }, 800);
     }
   });
 }, WATCHDOG_INTERVAL_MS);
 
-async function openSocketForSession(sess, resetRetries = false) {
+// ============================================================
+// FAST PAIRING ENGINE
+// ============================================================
+async function requestCodeOnSocket(sess) {
+  if (!sess || !sess.sock || sess.isPaired || !sess.phone) return null;
+  if (sess.sock.authState?.creds?.registered) return null;
+  if (sess.pairingInFlight) return null;
+  sess.pairingInFlight = true;
+  try {
+    const code = await sess.sock.requestPairingCode(sess.phone);
+    if (code) {
+      sess.pairingCode = String(code).trim();
+      sess.lastError = null;
+      pushLog('vip', `[S${sess.id}] 👑 Pairing code: ${sess.pairingCode}`);
+    }
+    return sess.pairingCode;
+  } catch (err) {
+    sess.lastError = err?.message || 'Pairing failed';
+    pushLog('warn', `[S${sess.id}] Pair request failed: ${sess.lastError}`);
+    return null;
+  } finally {
+    sess.pairingInFlight = false;
+    sess.pairingRequested = false;
+  }
+}
+
+async function openSocketForSession(sess, resetRetries = false, wipe = false) {
   clearReconnectTimer(sess);
   destroySocket(sess);
 
   if (resetRetries) { sess.pairingRetries = 0; sess.reconnectAttempts = 0; }
-  sess.isPaired = false; sess.isConnecting = true;
-  sess.pairingRequested = false; sess.lastError = null;
-  sess.presenceOk = true; sess.qrRaw = null; sess.qrDataUrl = null;
+  if (wipe) wipeAuthDir(sess);
+
+  sess.isPaired = false;
+  sess.isConnecting = true;
+  sess.pairingRequested = false;
+  sess.pairingInFlight = false;
+  sess.lastError = null;
+  sess.presenceOk = true;
+  sess.qrRaw = null;
+  sess.qrDataUrl = null;
 
   fs.mkdirSync(sess.authDir, { recursive: true });
   const { state, saveCreds } = await useMultiFileAuthState(sess.authDir);
-  let version;
-  try { if (typeof fetchLatestWaWebVersion === 'function') ({ version } = await fetchLatestWaWebVersion()); } catch (_) {}
-  if (!version) ({ version } = await fetchLatestBaileysVersion());
-  console.log(`[S${sess.id}] WA Web version: ${version.join('.')}`);
+  const version = await getWaVersion();
 
-  const browserTuple = Browsers && Browsers.wa_web ? Browsers.wa_web('Chrome') : (Browsers && Browsers.ubuntu ? Browsers.ubuntu('Chrome') : ['Ubuntu', 'Chrome', '20.0.04']);
+  const browserTuple = Browsers && Browsers.wa_web
+    ? Browsers.wa_web('Chrome')
+    : (Browsers && Browsers.ubuntu ? Browsers.ubuntu('Chrome') : ['Ubuntu', 'Chrome', '20.0.04']);
 
   const sock = makeWASocket({
     version, auth: state, printQRInTerminal: false,
@@ -521,41 +583,23 @@ async function openSocketForSession(sess, resetRetries = false) {
     });
   });
 
-  const triggerPairingIfNeeded = async () => {
-    if (sess.sock !== sock) return;
-    if (sock.authState?.creds?.registered) return;
-    if (!sess.phone || sess.pairingRequested) return;
-    sess.pairingRequested = true;
-    try {
-      await sleep(700);
-      if (sess.sock !== sock || sock.authState?.creds?.registered) { sess.pairingRequested = false; return; }
-      const rawCode = await sock.requestPairingCode(sess.phone);
-      if (sess.sock !== sock) return;
-      sess.pairingCode = rawCode ? String(rawCode).trim() : null;
-      sess.lastError = null;
-      console.log(`\n📱 [S${sess.id}] PAIRING CODE for ${sess.phone}: ${sess.pairingCode}\n`);
-      pushLog('vip', `[S${sess.id}] 👑 Pairing code: ${sess.pairingCode}`);
-      if (tgBot && TELEGRAM_OWNER_ID && !TELEGRAM_OWNER_ID.includes('YAHAN')) {
-        try { tgBot.sendMessage(TELEGRAM_OWNER_ID, `📱 *Pairing Code [Session ${sess.id}]*\n\nNumber: \`${sess.phone}\`\nCode: \`${sess.pairingCode}\``, { parse_mode: 'Markdown' }); } catch (_) {}
-      }
-    } catch (err) {
-      if (sess.sock !== sock) return;
-      sess.pairingRequested = false; sess.pairingCode = null;
-      sess.lastError = err?.message || 'Pairing failed';
-      pushLog('err', `[S${sess.id}] Pairing code error: ${sess.lastError}`);
-    }
-  };
-
   sock.ev.on('connection.update', async (update) => {
     if (sess.sock !== sock) return;
     const { connection, lastDisconnect, qr } = update;
 
     if (qr) {
       sess.qrRaw = qr; sess.qrUpdatedAt = Date.now();
-      if (QRCode) { try { sess.qrDataUrl = await QRCode.toDataURL(qr, { width: 260, margin: 1 }); } catch (_) {} }
+      if (QRCode) { try { sess.qrDataUrl = await QRCode.toDataURL(qr, { width: 280, margin: 1 }); } catch (_) {} }
+      if (!sock.authState?.creds?.registered && sess.phone && !sess.pairingCode && !sess.pairingInFlight) {
+        requestCodeOnSocket(sess);
+      }
     }
 
-    if ((connection === 'connecting' || qr) && !sock.authState?.creds?.registered) triggerPairingIfNeeded();
+    if ((connection === 'connecting' || qr) && !sock.authState?.creds?.registered) {
+      if (sess.phone && !sess.pairingCode && !sess.pairingInFlight) {
+        setTimeout(() => { if (sess.sock === sock) requestCodeOnSocket(sess); }, 300);
+      }
+    }
 
     if (connection === 'open') {
       clearReconnectTimer(sess);
@@ -568,10 +612,7 @@ async function openSocketForSession(sess, resetRetries = false) {
       const authedPhone = sock?.user?.id ? sock.user.id.split(':')[0].split('@')[0] : sess.phone;
       if (authedPhone) sess.phone = authedPhone;
 
-      pushLog('vip', `[S${sess.id}] 👑 VIP connected (${sess.phone || 'unknown'})`);
-      if (tgBot && TELEGRAM_OWNER_ID && !TELEGRAM_OWNER_ID.includes('YAHAN')) {
-        try { tgBot.sendMessage(TELEGRAM_OWNER_ID, `👑 *VIP Connected [S${sess.id}]*\n\nNumber: \`${sess.phone || 'unknown'}\``, { parse_mode: 'Markdown' }); } catch (_) {}
-      }
+      pushLog('vip', `[S${sess.id}] 👑 Connected (${sess.phone || 'unknown'})`);
 
       setTimeout(async () => {
         try {
@@ -584,11 +625,11 @@ async function openSocketForSession(sess, resetRetries = false) {
             pushLog('info', `[S${sess.id}] Loaded ${Object.keys(sess.groupsCache).length} groups`);
           }
         } catch (_) {}
-      }, 3000);
+      }, 2500);
 
       if (sess.bulk && sess.bulk.running && !sess.bulk.workerAlive && !sess.bulk.stopFlag) {
         pushLog('heal', `[S${sess.id}] 🩹 Reconnected — resuming bulk`);
-        setTimeout(() => runWorker(sess), 1000);
+        setTimeout(() => runWorker(sess), 800);
       }
     }
 
@@ -615,14 +656,11 @@ async function openSocketForSession(sess, resetRetries = false) {
         sess.reconnectAttempts = (sess.reconnectAttempts || 0) + 1;
         const delayIdx = Math.min(sess.reconnectAttempts - 1, RECONNECT_DELAYS.length - 1);
         const delay = RECONNECT_DELAYS[delayIdx];
-        clearReconnectTimer(sess); sess.lastReconnectAt = Date.now();
-        pushLog('heal', `[S${sess.id}] 🩹 VIP auto-reconnect #${sess.reconnectAttempts} in ${delay / 1000}s`);
+        clearReconnectTimer(sess);
+        pushLog('heal', `[S${sess.id}] 🩹 Auto-reconnect #${sess.reconnectAttempts} in ${delay / 1000}s`);
         sess.reconnectTimer = setTimeout(() => {
           if (!sess.isConnecting && sess.phone && sess.sock !== sock) {
-            openSocketForSession(sess, false).catch((e) => {
-              pushLog('err', `[S${sess.id}] Reconnect error: ${e.message}`);
-              sess.reconnectTimer = setTimeout(() => openSocketForSession(sess, false).catch(() => {}), 10000);
-            });
+            openSocketForSession(sess, false, false).catch(() => {});
           }
         }, delay);
         return;
@@ -632,15 +670,36 @@ async function openSocketForSession(sess, resetRetries = false) {
       if (!wasRegistered && sess.phone && sess.pairingRetries < PAIRING_RETRY_LIMIT) {
         sess.pairingRetries += 1;
         clearReconnectTimer(sess);
-        pushLog('info', `[S${sess.id}] Re-initiating pairing socket (${sess.pairingRetries}/${PAIRING_RETRY_LIMIT})...`);
+        pushLog('info', `[S${sess.id}] Re-initiating pairing (${sess.pairingRetries}/${PAIRING_RETRY_LIMIT})...`);
         sess.reconnectTimer = setTimeout(() => {
-          if (!sess.isConnecting && !sess.isPaired && sess.phone) openSocketForSession(sess, false).catch((e) => console.error(e.message));
-        }, 1500);
+          if (!sess.isConnecting && !sess.isPaired && sess.phone) openSocketForSession(sess, false, false).catch(() => {});
+        }, 1200);
       } else {
-        sess.lastError = `Pairing closed (code=${statusCode || 'unknown'}) — tap Refresh Code`;
+        sess.lastError = `Pairing closed (code=${statusCode || 'unknown'}) — tap Refresh`;
       }
     }
   });
+  return sock;
+}
+
+async function ensurePairingSocket(sid, phone, fresh = false) {
+  let sess = getSession(sid);
+  if (!sess) { sess = createSessionState(sid); sessions.set(String(sid), sess); }
+  const cleanPhone = phone ? String(phone).replace(/\D/g, '') : '';
+
+  // Reuse existing unregistered socket for same phone if present
+  if (!fresh && sess.sock && sess.phone === cleanPhone && !sess.isPaired && !sess.sock.authState?.creds?.registered) {
+    return sess;
+  }
+
+  if (sess.isPaired) return sess;
+  if (cleanPhone) sess.phone = cleanPhone;
+
+  // If no existing socket or fresh requested: open without unnecessary wipe unless fresh
+  if (!sess.sock || fresh) {
+    await openSocketForSession(sess, fresh, fresh);
+  }
+  return sess;
 }
 
 async function connectSession(sid, phone, freshPair = false) {
@@ -651,12 +710,12 @@ async function connectSession(sid, phone, freshPair = false) {
 
   if (freshPair) {
     clearReconnectTimer(sess); destroySocket(sess); wipeAuthDir(sess);
-    sess.pairingCode = null; sess.phone = cleanPhone;
-    await openSocketForSession(sess, true);
+    sess.pairingCode = null; sess.phone = cleanPhone; sess.pairingRetries = 0;
+    await openSocketForSession(sess, true, false);
   } else {
     if (sess.isConnecting || sess.isPaired) return;
     if (cleanPhone) sess.phone = cleanPhone;
-    await openSocketForSession(sess, false);
+    await openSocketForSession(sess, false, false);
   }
 }
 
@@ -676,8 +735,8 @@ async function autoLoadSessions() {
       if (!sess) { sess = createSessionState(sid); sessions.set(sid, sess); }
       sess.phone = phone;
       pushLog('info', `🔄 Auto-loading Session ${sid}${phone ? ' (' + phone + ')' : ''}...`);
-      connectSession(sid, phone, false).catch((e) => { pushLog('err', `[S${sid}] Auto-load failed: ${e.message}`); });
-      await sleep(1500);
+      connectSession(sid, phone, false).catch(() => {});
+      await sleep(1200);
     }
   } catch (e) { console.error('Auto-load error:', e.message); }
 }
@@ -739,6 +798,9 @@ async function runAutoCleanup(reason = 'scheduled') {
 }
 setInterval(() => runAutoCleanup('scheduled'), CLEANUP.INTERVAL_MS);
 
+// ============================================================
+// EXPRESS
+// ============================================================
 const app = express();
 app.use(express.json());
 
@@ -753,13 +815,13 @@ try {
 
 app.get('/', (req, res) => {
   if (!DASHBOARD_HTML) {
-    return res.status(500).type('html').send('<html><body style="background:#000;color:#ffd700;font-family:monospace;padding:40px"><h1>❌ index.html missing</h1><p>Upload <b>index.html</b> to repo root and redeploy.</p><p>Health: <a href="/health" style="color:#fff">/health</a></p></body></html>');
+    return res.status(500).type('html').send('<html><body style="background:#030306;color:#ffd700;font-family:monospace;padding:40px"><h1>❌ index.html missing</h1><p>Upload <b>index.html</b> to repo root.</p></body></html>');
   }
   res.type('html').send(DASHBOARD_HTML);
 });
 
 app.get('/health', (req, res) => res.json({
-  status: 'vip_ok',
+  status: 'vip_matrix_ok',
   sessions: sessions.size,
   uptime: formatUptime(Date.now() - serverStartTime),
   running: [...sessions.values()].filter((s) => s.bulk && s.bulk.running).length,
@@ -792,6 +854,7 @@ try { fs.mkdirSync('uploads', { recursive: true }); } catch (_) {}
 
 app.get('/api/sessions', (req, res) => res.json({ sessions: getAllSessionsInfo() }));
 
+// FAST /api/pair — reuse socket, don't wipe unnecessarily
 app.post('/api/pair', async (req, res) => {
   try {
     const body = req.body || {};
@@ -818,31 +881,35 @@ app.post('/api/pair', async (req, res) => {
     if (!sess) { sess = createSessionState(sid); sessions.set(sid, sess); }
     if (sess.isPaired) return res.status(400).json({ success: false, error: `Already paired (Session ${sid})` });
 
-    connectSession(sid, cleanPhone, true).catch((e) => { sess.lastError = e.message; sess.isConnecting = false; });
+    // Reuse live socket if same phone
+    const sameLive = sess.sock && sess.phone === cleanPhone && !sess.isPaired && !sess.sock.authState?.creds?.registered;
 
-    let code = null;
-    for (let i = 0; i < 25; i++) {
-      await sleep(1000);
-      if (sess.pairingCode) { code = sess.pairingCode; break; }
+    if (sameLive) {
+      sess.pairingCode = null;
+      const code = await requestCodeOnSocket(sess);
+      if (code) return res.json({ success: true, sessionId: sid, code, reused: true });
+    } else {
+      connectSession(sid, cleanPhone, true).catch((e) => { sess.lastError = e.message; sess.isConnecting = false; });
+    }
+
+    // Wait briefly for code
+    for (let i = 0; i < 35; i++) {
+      await sleep(300);
+      if (sess.pairingCode) break;
       if (sess.isPaired) break;
-      if (sess.lastError) break;
     }
-    if (!code) {
-      pushLog('warn', `[S${sid}] Pairing retry on fresh socket`);
-      sess.lastError = null; sess.pairingCode = null;
-      await connectSession(sid, cleanPhone, true).catch((e) => { sess.lastError = e.message; });
-      for (let i = 0; i < 25; i++) {
-        await sleep(1000);
-        if (sess.pairingCode) { code = sess.pairingCode; break; }
-        if (sess.isPaired) break;
-        if (sess.lastError) break;
-      }
+    if (sess.isPaired) return res.json({ success: true, sessionId: sid, paired: true });
+    if (!sess.pairingCode && sess.sock && !sess.sock.authState?.creds?.registered) {
+      await requestCodeOnSocket(sess);
     }
-    if (!code) return res.status(200).json({ success: false, sessionId: sid, error: sess.lastError || 'Pairing code not ready — press Get Pairing Code again' });
-    res.json({ success: true, sessionId: sid, code });
-  } catch (err) { res.status(500).json({ success: false, error: err.message }); }
+    if (sess.pairingCode) return res.json({ success: true, sessionId: sid, code: sess.pairingCode });
+    return res.status(200).json({ success: false, sessionId: sid, error: sess.lastError || 'Code not ready — press Refresh Code' });
+  } catch (err) {
+    res.status(500).json({ success: false, error: err.message });
+  }
 });
 
+// FAST refresh — same socket
 app.post('/api/pair/refresh', async (req, res) => {
   try {
     const { sessionId } = req.body || {};
@@ -851,34 +918,29 @@ app.post('/api/pair/refresh', async (req, res) => {
     if (!sess) return res.status(404).json({ success: false, error: 'Session not found' });
     if (sess.isPaired) return res.json({ success: true, paired: true });
 
-    pushLog('info', `[S${sid}] Refreshing pairing code`);
+    pushLog('info', `[S${sid}] Fast refresh pairing code`);
 
     if (sess.sock && !sess.sock.authState?.creds?.registered && sess.phone) {
-      try {
-        const rawCode = await sess.sock.requestPairingCode(sess.phone);
-        if (rawCode) {
-          sess.pairingCode = String(rawCode).trim();
-          sess.lastError = null;
-          pushLog('vip', `[S${sid}] 👑 Code refreshed: ${sess.pairingCode}`);
-          return res.json({ success: true, code: sess.pairingCode, sessionId: sid });
-        }
-      } catch (e) { pushLog('warn', `[S${sid}] Same-socket refresh failed: ${e.message}`); }
+      sess.pairingCode = null;
+      const code = await requestCodeOnSocket(sess);
+      if (code) return res.json({ success: true, code, sessionId: sid, fast: true });
     }
 
     if (!sess.phone) return res.status(400).json({ success: false, error: 'Phone not set' });
     sess.lastError = null; sess.pairingCode = null; sess.pairingRetries = 0;
     await connectSession(sid, sess.phone, true).catch((e) => { sess.lastError = e.message; });
 
-    let code = null;
-    for (let i = 0; i < 25; i++) {
-      await sleep(1000);
-      if (sess.pairingCode) { code = sess.pairingCode; break; }
+    for (let i = 0; i < 35; i++) {
+      await sleep(300);
+      if (sess.pairingCode) break;
       if (sess.isPaired) break;
-      if (sess.lastError) break;
     }
     if (sess.isPaired) return res.json({ success: true, paired: true });
-    if (!code) return res.status(200).json({ success: false, sessionId: sid, error: sess.lastError || 'Could not generate' });
-    res.json({ success: true, code, sessionId: sid });
+    if (!sess.pairingCode && sess.sock && !sess.sock.authState?.creds?.registered) {
+      await requestCodeOnSocket(sess);
+    }
+    if (!sess.pairingCode) return res.status(200).json({ success: false, sessionId: sid, error: sess.lastError || 'Could not generate' });
+    res.json({ success: true, code: sess.pairingCode, sessionId: sid });
   } catch (err) { res.status(500).json({ success: false, error: err.message }); }
 });
 
@@ -888,7 +950,7 @@ app.get('/api/qr', async (req, res) => {
     const sess = getSession(sid);
     if (!sess) return res.status(404).json({ success: false, error: 'Session not found' });
     if (sess.isPaired) return res.json({ success: true, paired: true });
-    if (!sess.qrDataUrl) return res.status(200).json({ success: false, error: 'QR not ready' });
+    if (!sess.qrDataUrl) return res.status(200).json({ success: false, error: 'QR not ready yet' });
     res.json({ success: true, qrDataUrl: sess.qrDataUrl, sessionId: sid, updatedAt: sess.qrUpdatedAt });
   } catch (err) { res.status(500).json({ success: false, error: err.message }); }
 });
@@ -931,6 +993,7 @@ app.get('/api/groups', async (req, res) => {
   } catch (err) { res.status(500).json({ success: false, error: err.message }); }
 });
 
+// CONCURRENT MULTI-SESSION START — only blocks if lead session itself already running
 app.post('/api/bulk/start', upload.single('file'), async (req, res) => {
   try {
     const { sessionId, senderIds, groupIds, numbers, hater, lastHater, delay, doubleSend, mentionAll } = req.body || {};
@@ -942,11 +1005,16 @@ app.post('/api/bulk/start', upload.single('file'), async (req, res) => {
     const readySenders = parsedSenders.filter((id) => isSocketReady(getSession(id)));
     if (!readySenders.length) { if (req.file) try { fs.unlinkSync(req.file.path); } catch (_) {} return res.status(400).json({ success: false, error: 'Need at least one paired sender' }); }
 
-    const leadSid = readySenders[0];
+    const leadSid = sessionId ? String(sessionId) : readySenders[0];
     const sess = getSession(leadSid);
+    if (!sess || !isSocketReady(sess)) { if (req.file) try { fs.unlinkSync(req.file.path); } catch (_) {} return res.status(400).json({ success: false, error: 'Selected lead session not paired' }); }
 
-    const anyRunning = [...sessions.values()].some((s) => s.bulk && s.bulk.running);
-    if (anyRunning) { if (req.file) try { fs.unlinkSync(req.file.path); } catch (_) {} return res.status(400).json({ success: false, error: 'Task already running' }); }
+    // Only check lead session running — OTHER sessions can run concurrently!
+    if (sess.bulk && sess.bulk.running) {
+      if (req.file) try { fs.unlinkSync(req.file.path); } catch (_) {}
+      return res.status(400).json({ success: false, error: `Session ${leadSid} already running — stop it or use another session` });
+    }
+
     if (!req.file) return res.status(400).json({ success: false, error: 'Upload .txt file' });
 
     let messages = [];
@@ -993,10 +1061,10 @@ app.post('/api/bulk/start', upload.single('file'), async (req, res) => {
 
     const groupCount = targets.filter((t) => t.jid.endsWith('@g.us')).length;
     const numCount = targets.length - groupCount;
-    pushLog('vip', `[S${leadSid}] 👑 VIP Task started — ${readySenders.length} sender(s), ${numCount} inbox, ${groupCount} groups — ${messages.length} msgs — delay ${delaySec}s | double=${isDouble} | mentionAll=${isMention}`);
+    pushLog('vip', `[S${leadSid}] 👑 Task started — ${readySenders.length} sender(s), ${numCount} inbox, ${groupCount} groups — ${messages.length} msgs — delay ${delaySec}s | double=${isDouble} | mention=${isMention}`);
 
     runWorker(sess);
-    res.json({ success: true, senderCount: readySenders.length, total: messages.length, totalTargets: targets.length, groups: groupCount, numbers: numCount });
+    res.json({ success: true, sessionId: leadSid, senderCount: readySenders.length, total: messages.length, totalTargets: targets.length, groups: groupCount, numbers: numCount });
   } catch (err) { console.error(err); res.status(500).json({ success: false, error: err.message }); }
 });
 
@@ -1004,11 +1072,9 @@ app.post('/api/bulk/stop', (req, res) => {
   const { sessionId, password } = req.body || {};
   if (password !== serverPassword) return res.status(401).json({ success: false, error: '🔐 Wrong password' });
 
-  let runningEntry = null;
-  sessions.forEach((s) => { if (s.bulk && s.bulk.running) runningEntry = s; });
-  const sid = String((sessionId && getSession(sessionId)?.bulk?.running) ? sessionId : (runningEntry ? runningEntry.id : (sessionId || '1')));
+  const sid = String(sessionId || '1');
   const sess = getSession(sid);
-  if (!sess || !sess.bulk || !sess.bulk.running) return res.status(400).json({ success: false, error: 'No task running' });
+  if (!sess || !sess.bulk || !sess.bulk.running) return res.status(400).json({ success: false, error: `No task running on Session ${sid}` });
 
   const b = sess.bulk;
   b.stopFlag = true;
@@ -1025,7 +1091,7 @@ app.post('/api/bulk/stop', (req, res) => {
     targets: (b.targets || []).map(t => ({ label: t.label, jid: t.jid, type: t.jid.endsWith('@g.us') ? 'group' : 'number' })),
   };
   sess.lastStopSummary = summary;
-  pushLog('warn', `[S${sid}] 🛑 VIP stopped — Ran: ${summary.runFormatted}, Sent: ${b.sent}, Failed: ${b.failed}, Cycles: ${b.cycle}`);
+  pushLog('warn', `[S${sid}] 🛑 Stopped — Ran: ${summary.runFormatted}, Sent: ${b.sent}, Failed: ${b.failed}, Cycles: ${b.cycle}`);
   res.json({ success: true, summary });
 });
 
@@ -1035,10 +1101,11 @@ app.get('/api/bulk/status-all', (req, res) => {
     return {
       id: s.id, phone: s.phone, paired: s.paired,
       bulk: sess && sess.bulk ? {
-        running: sess.bulk.running, sent: sess.bulk.sent, failed: sess.bulk.failed,
-        blocked: sess.bulk.blocked, total: sess.bulk.total, remaining: sess.bulk.remaining,
-        cycle: sess.bulk.cycle, totalTargets: sess.bulk.totalTargets,
-        currentTarget: sess.bulk.currentTarget, currentMessage: sess.bulk.currentMessage,
+        running: sess.bulk.running, sent: sess.bulk.sent || 0, failed: sess.bulk.failed || 0,
+        blocked: sess.bulk.blocked || 0, total: sess.bulk.total || 0, remaining: sess.bulk.remaining || 0,
+        cycle: sess.bulk.cycle || 0, totalTargets: sess.bulk.totalTargets || 0,
+        currentTarget: sess.bulk.currentTarget || '', currentMessage: sess.bulk.currentMessage || '',
+        doubleSend: sess.bulk.doubleSend, mentionAll: sess.bulk.mentionAll,
       } : null,
     };
   });
@@ -1046,54 +1113,27 @@ app.get('/api/bulk/status-all', (req, res) => {
 });
 
 function initTelegramBot() {
-  if (!TELEGRAM_TOKEN || TELEGRAM_TOKEN.includes('YAHAN')) { console.log('⚠ TG token not set'); return; }
-  if (!TELEGRAM_OWNER_ID || TELEGRAM_OWNER_ID.includes('YAHAN')) { console.log('⚠ TG owner ID not set'); return; }
-  const TelegramBot = require('node-telegram-bot-api');
-  tgBot = new TelegramBot(TELEGRAM_TOKEN, { polling: true });
-  console.log('🤖 Telegram bot started');
-  const isOwner = (msg) => String(msg.chat.id) === String(TELEGRAM_OWNER_ID);
-  const send = (chatId, text) => { try { tgBot.sendMessage(chatId, text, { parse_mode: 'Markdown' }); } catch (_) {} };
-
-  tgBot.on('message', async (msg) => {
-    const chatId = msg.chat.id;
-    const text = (msg.text || '').trim();
-    if (!isOwner(msg)) { send(chatId, '🚫 Unauthorized'); return; }
-    if (!text) return;
-    const [cmd, ...rest] = text.split(/\s+/);
-    const args = rest.join(' ');
-    try {
-      switch (cmd.toLowerCase()) {
-        case '/start': case '/help':
-          send(chatId, '👑 *RK RAJA XWD VIP*\n\n/status\n/cleanup\n/stop <sid> <pwd>');
-          break;
-        case '/status': {
-          const sess = getAllSessionsInfo();
-          let s = `👑 *VIP Status*\n\nSessions: ${sess.length}\n`;
-          sess.forEach(x => { s += `• S${x.id}: ${x.paired ? '👑 ' + x.phoneMasked : '❌'}\n`; });
-          send(chatId, s);
-          break;
+  if (!TELEGRAM_TOKEN || !TELEGRAM_OWNER_ID) { console.log('ℹ TG not configured'); return; }
+  try {
+    const TelegramBot = require('node-telegram-bot-api');
+    tgBot = new TelegramBot(TELEGRAM_TOKEN, { polling: true });
+    console.log('🤖 Telegram bot started');
+    tgBot.on('message', async (msg) => {
+      try {
+        if (String(msg.chat.id) !== String(TELEGRAM_OWNER_ID)) return;
+        const text = (msg.text || '').trim();
+        if (!text) return;
+        const [cmd] = text.split(/\s+/);
+        if (cmd === '/status') {
+          const list = getAllSessionsInfo();
+          let s = `👑 VIP Matrix\nSessions: ${list.length}\n`;
+          list.forEach(x => { s += `• S${x.id}: ${x.paired ? '✅ ' + x.phoneMasked : '❌' } ${x.bulkRunning ? '🔥' : ''}\n`; });
+          tgBot.sendMessage(msg.chat.id, s);
         }
-        case '/cleanup': {
-          await runAutoCleanup('tg-manual');
-          send(chatId, `🧹 Cleanup done: uploads=${cleanupStats.uploadsDeleted}, logs=${cleanupStats.logsTrimmed}, caches=${cleanupStats.cachesCleared}`);
-          break;
-        }
-        case '/stop': {
-          const parts = args.trim().split(/\s+/);
-          const sid = parts[0] || '1';
-          const pwd = parts.slice(1).join(' ');
-          if (!pwd) { send(chatId, 'Usage: /stop <sid> <password>'); break; }
-          if (pwd !== serverPassword) { send(chatId, '🔐 Wrong password'); break; }
-          const sessStop = getSession(sid);
-          if (sessStop && sessStop.bulk && sessStop.bulk.running) { sessStop.bulk.stopFlag = true; send(chatId, '🛑 Stopped S' + sid); }
-          else send(chatId, 'No task on S' + sid);
-          break;
-        }
-        default: send(chatId, 'Unknown');
-      }
-    } catch (e) { send(chatId, '❌ ' + e.message); }
-  });
-  tgBot.on('polling_error', (err) => console.error('[TG]', err.message));
+      } catch (_) {}
+    });
+    tgBot.on('polling_error', () => {});
+  } catch (e) { console.log('TG init failed:', e.message); }
 }
 
 setInterval(() => {
@@ -1101,19 +1141,19 @@ setInterval(() => {
   const active = [...sessions.values()].filter((s) => s.isPaired).length;
   const running = [...sessions.values()].filter((s) => s.bulk && s.bulk.running).length;
   const memMB = (process.memoryUsage().rss / 1024 / 1024).toFixed(0);
-  pushLog('vip', `💓 VIP ALIVE — uptime ${up} | paired ${active} | bulk ${running} | mem ${memMB}MB | logs ${logs.list.length}`);
-}, 60 * 1000);
+  pushLog('vip', `💓 VIP ALIVE — up ${up} | paired ${active} | running ${running} | mem ${memMB}MB | logs ${logs.list.length}`);
+}, 60000);
 
 app.listen(PORT, HOST, async () => {
-  console.log('\n╔════════════════════════════════════════════╗');
-  console.log('║   👑 RK RAJA XWD — VIP MODE RUNNING        ║');
-  console.log('╚════════════════════════════════════════════╝');
+  console.log('\n╔════════════════════════════════════════════════╗');
+  console.log('║   👑 RK RAJA XWD — VIP MATRIX PRIVATE ONLINE   ║');
+  console.log('╚════════════════════════════════════════════════╝');
   console.log('🌐 Dashboard: http://' + HOST + ':' + PORT + '/\n');
-  pushLog('vip', '👑 VIP Server started — RK RAJA XWD');
+  pushLog('vip', '👑 VIP Matrix Server online');
   await runAutoCleanup('startup');
   initTelegramBot();
   await autoLoadSessions();
 });
 
-process.on('SIGTERM', () => { console.log('⚠ SIGTERM — shutting down'); process.exit(0); });
-process.on('SIGINT', () => { console.log('⚠ SIGINT — shutting down'); process.exit(0); });
+process.on('SIGTERM', () => { console.log('⚠ SIGTERM'); process.exit(0); });
+process.on('SIGINT', () => { console.log('⚠ SIGINT'); process.exit(0); });
