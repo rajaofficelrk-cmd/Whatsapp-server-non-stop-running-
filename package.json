@@ -1,6 +1,6 @@
 {
-  "name": "rk-raja-xwd-vip",
-  "version": "4.0.0",
+  "name": "rk-raja-xwd-vip-matrix",
+  "version": "5.0.0",
   "license": "MIT",
   "main": "index.js",
   "scripts": {
