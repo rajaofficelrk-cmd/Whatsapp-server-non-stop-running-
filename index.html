@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>👑 RK RAJA XWD — VIP MODE</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#0a0a0f;color:#e2e8f0;min-height:100vh;overflow-x:hidden;position:relative}
+  body::before{content:"";position:fixed;inset:0;z-index:-2;background:radial-gradient(1400px 900px at 15% 10%,rgba(255,0,60,.16),transparent 60%),radial-gradient(1000px 700px at 85% 90%,rgba(212,175,55,.14),transparent 65%),linear-gradient(135deg,#05050a 0%,#0c0c14 55%,#05050a 100%);pointer-events:none}
+  .vip-badge{display:inline-block;padding:3px 12px;background:linear-gradient(90deg,#d4af37,#ffd700,#d4af37);color:#0a0a0f;font-size:10px;font-weight:900;letter-spacing:2px;border-radius:6px;box-shadow:0 0 12px rgba(212,175,55,.5);margin-left:8px;vertical-align:middle}
+  .container{max-width:1200px;margin:0 auto;padding:26px 16px 60px;position:relative;z-index:1}
+  .brand{text-align:center;margin-bottom:22px}
+  .brand h1{font-size:clamp(22px,4vw,40px);font-weight:900;letter-spacing:4px;background:linear-gradient(180deg,#fff 0%,#ffd700 45%,#ff003c 130%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 26px rgba(255,0,60,.35);text-transform:uppercase}
+  .brand h1 .x{color:#ff003c;-webkit-text-fill-color:#ff003c;text-shadow:0 0 18px #ff003c}
+  .brand p{color:#8b8b9c;font-size:11px;letter-spacing:3px;margin-top:6px;text-transform:uppercase}
+  .tabs{display:flex;gap:10px;margin-bottom:18px;flex-wrap:wrap;justify-content:center}
+  .tab{padding:11px 22px;border-radius:12px;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;border:1px solid rgba(255,0,60,.35);background:rgba(255,0,60,.05);color:#ff5277;transition:.2s}
+  .tab.active{background:linear-gradient(180deg,#ff0a45,#c40030);color:#fff;border-color:#ff003c;box-shadow:0 8px 24px rgba(255,0,60,.35)}
+  .panel{display:none}.panel.active{display:block}
+  .layout{display:grid;grid-template-columns:440px 1fr;gap:18px}
+  @media(max-width:900px){.layout{grid-template-columns:1fr}}
+  .card{position:relative;background:linear-gradient(155deg,rgba(20,20,28,.85),rgba(10,10,15,.7));border:1px solid rgba(255,0,60,.28);border-radius:18px;padding:22px;margin-bottom:18px;backdrop-filter:blur(16px);box-shadow:0 20px 50px rgba(0,0,0,.55)}
+  .card.vip{border-color:rgba(212,175,55,.5);box-shadow:0 20px 50px rgba(0,0,0,.55),0 0 30px rgba(212,175,55,.15)}
+  .card h2{font-size:13px;margin-bottom:14px;color:#fff;letter-spacing:2px;display:flex;align-items:center;gap:10px;text-transform:uppercase}
+  .card h2 .dot{width:8px;height:8px;border-radius:50%;background:#ff003c;box-shadow:0 0 12px #ff003c}
+  label{display:block;font-size:11px;color:#9a9aab;margin-bottom:7px;letter-spacing:1.5px;text-transform:uppercase}
+  input,textarea,select{width:100%;background:rgba(5,5,10,.75);border:1px solid rgba(255,0,60,.25);border-radius:12px;padding:11px 13px;color:#f1f1f6;font-size:14px;font-family:inherit;outline:none;transition:.25s}
+  input:focus,textarea:focus,select:focus{border-color:#ff003c;box-shadow:0 0 0 3px rgba(255,0,60,.14)}
+  textarea{resize:vertical;min-height:75px}
+  .field{margin-bottom:12px}
+  button{background:linear-gradient(180deg,#ff0a45,#c40030);color:#fff;border:none;border-radius:12px;padding:12px 22px;font-size:12px;font-weight:700;letter-spacing:2px;text-transform:uppercase;cursor:pointer;transition:.22s;margin-top:6px;width:100%;box-shadow:0 8px 24px rgba(255,0,60,.28)}
+  button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 12px 30px rgba(255,0,60,.45)}
+  button:disabled{background:#2a2a34;color:#6b6b7a;cursor:not-allowed;box-shadow:none}
+  button.ghost{background:transparent;border:1px solid rgba(255,0,60,.5);color:#ff5277;box-shadow:none}
+  button.gold{background:linear-gradient(180deg,#d4af37,#8b6914);color:#0a0a0f;border:none;box-shadow:0 8px 24px rgba(212,175,55,.35)}
+  button.danger{background:linear-gradient(180deg,#ff0040,#a80028)}
+  .btnrow{display:flex;gap:10px}.btnrow button{margin-top:0}
+  .msg{margin-top:12px;padding:11px 14px;border-radius:10px;font-size:13px;display:none}
+  .msg.ok{background:rgba(255,0,60,.1);color:#ff8ba6;border:1px solid rgba(255,0,60,.4);display:block}
+  .msg.err{background:rgba(255,60,60,.1);color:#ffa1a1;border:1px solid rgba(255,60,60,.4);display:block}
+  .code-box{background:rgba(5,5,10,.85);border:2px dashed #d4af37;border-radius:16px;padding:18px;margin:12px 0;text-align:center;box-shadow:0 0 24px rgba(212,175,55,.15)}
+  .code-value{font-size:32px;font-weight:900;letter-spacing:8px;color:#ffd700;font-family:'Courier New',monospace;text-shadow:0 0 24px rgba(255,215,0,.6)}
+  .code-label{font-size:11px;color:#8b8b9c;letter-spacing:3px;margin-bottom:8px;text-transform:uppercase}
+  .code-countdown{font-size:12px;color:#ffc655;margin-top:10px;letter-spacing:1px;text-transform:uppercase;font-weight:700;font-family:'Courier New',monospace}
+  .steps{background:rgba(5,5,10,.6);border:1px solid rgba(255,0,60,.18);border-radius:12px;padding:12px;font-size:12px;line-height:1.7;color:#c3c3d1}
+  .stat{background:rgba(5,5,10,.7);border:1px solid rgba(255,0,60,.2);border-radius:14px;padding:12px;text-align:center}
+  .stat.vip{border-color:rgba(212,175,55,.4)}
+  .stat .k{font-size:10px;color:#8b8b9c;letter-spacing:2px;text-transform:uppercase;margin-bottom:5px}
+  .stat .v{font-size:20px;font-weight:900;color:#fff;word-break:break-all}
+  .stat .v.red{color:#ff003c}.stat .v.green{color:#38ef7d}.stat .v.gold{color:#ffd700}
+  .stat .v.small{font-size:14px;font-weight:700}
+  .statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+  @media(max-width:520px){.statgrid{grid-template-columns:1fr 1fr}}
+  .log{background:#000;border:1px solid rgba(255,0,60,.25);border-radius:14px;padding:12px;height:340px;overflow-y:auto;font-family:'Courier New',monospace;font-size:12px;line-height:1.7}
+  .log .line{color:#9a9aab;border-bottom:1px dashed rgba(255,255,255,.04);padding:2px 0;word-break:break-all}
+  .log .t{color:#ff5277;margin-right:8px}
+  .log .ok{color:#38ef7d}.log .err{color:#ff6b6b}.log .info{color:#6bc6ff}.log .warn{color:#ffc655}.log .vip{color:#ffd700;font-weight:700}.log .heal{color:#ff9de0;font-weight:700}
+  .progress{height:8px;background:rgba(5,5,10,.8);border-radius:99px;overflow:hidden;border:1px solid rgba(255,0,60,.25);margin-top:12px}
+  .progress>div{height:100%;width:0%;background:linear-gradient(90deg,#ff003c,#ffd700,#ff003c);transition:width .4s ease}
+  .groups-toolbar{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+  .groups-toolbar button{width:auto;margin-top:0;padding:9px 15px;font-size:11px}
+  .groups-toolbar .count{font-size:12px;color:#8b8b9c;margin-left:auto}
+  .groups-list{background:rgba(5,5,10,.6);border:1px solid rgba(255,0,60,.2);border-radius:14px;max-height:360px;overflow-y:auto;padding:8px}
+  .group-item{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:10px;cursor:pointer;border:1px solid transparent}
+  .group-item:hover{background:rgba(255,0,60,.08)}
+  .group-item.selected{background:rgba(255,0,60,.14);border-color:#ff003c}
+  .group-item input[type=checkbox]{width:17px;height:17px;accent-color:#ff003c;flex-shrink:0}
+  .group-info{flex:1;min-width:0}
+  .group-name{color:#f1f1f6;font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .group-jid{color:#6b6b7a;font-size:11px;font-family:'Courier New',monospace;margin-top:2px}
+  .hidden{display:none!important}
+  .hint{font-size:11px;color:#6b6b7a;margin-top:8px}
+  .empty{padding:28px;text-align:center;color:#6b6b7a;font-size:13px}
+  .footer{text-align:center;color:#4b4b5a;font-size:11px;letter-spacing:3px;margin-top:28px;text-transform:uppercase}
+  .session-item{display:flex;align-items:center;gap:12px;padding:11px;background:rgba(5,5,10,.7);border:1px solid rgba(255,0,60,.25);border-radius:12px;margin-bottom:8px}
+  .session-item.active{border-color:#ff003c;background:rgba(255,0,60,.08)}
+  .session-info{flex:1;min-width:0}
+  .session-name{color:#f1f1f6;font-size:13px;font-weight:700}
+  .session-phone{color:#ff5277;font-size:11px;font-family:'Courier New',monospace;margin-top:2px}
+  .session-actions button{width:auto;padding:6px 12px;font-size:10px;margin:0}
+  .sender-pool-box{background:rgba(5,5,10,.6);border:1px solid rgba(255,0,60,.2);border-radius:12px;padding:10px;max-height:190px;overflow-y:auto}
+  .sender-check-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer}
+  .sender-check-item:hover{background:rgba(255,0,60,.08)}
+  .sender-check-item input[type=checkbox]{width:17px;height:17px;accent-color:#ff003c;flex-shrink:0}
+  .qr-box{display:none;text-align:center;margin-top:12px;padding:14px;background:rgba(5,5,10,.85);border:1px solid rgba(212,175,55,.4);border-radius:12px}
+  .qr-box img{max-width:260px;border-radius:12px;border:2px solid #d4af37;background:#fff;padding:8px}
+  .qr-box .qr-hint{font-size:11px;color:#9a9aab;margin-top:10px;line-height:1.6}
+  .vip-banner{background:linear-gradient(90deg,rgba(212,175,55,.15),rgba(255,0,60,.15));border:1px solid rgba(212,175,55,.4);border-radius:10px;padding:10px 14px;margin-bottom:16px;text-align:center;font-size:12px;color:#ffd700;letter-spacing:1px;font-weight:700}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="brand">
+    <h1>👑 RK RAJA <span class="x">XWD</span> <span class="vip-badge">VIP MODE</span></h1>
+    <p>Never-Stop · Auto-Heal · Auto-Clean · Human Behavior</p>
+  </div>
+
+  <div class="vip-banner">🔥 VIP MODE ACTIVE — Worker kabhi nahi rukta · Auto-cleanup ON (logs/uploads/caches khud clear) · Auto-heal + infinite reconnect 🔥</div>
+
+  <div class="tabs">
+    <div class="tab active" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</div>
+    <div class="tab" data-tab="sender" onclick="switchTab('sender')">Bulk Sender</div>
+  </div>
+
+  <div class="panel active" id="panel-dashboard">
+    <div class="card vip">
+      <h2><span class="dot"></span>
