@@ -87,6 +87,9 @@
   .qr-box img{max-width:260px;border-radius:12px;border:2px solid #d4af37;background:#fff;padding:8px}
   .qr-box .qr-hint{font-size:11px;color:#9a9aab;margin-top:10px;line-height:1.6}
   .vip-banner{background:linear-gradient(90deg,rgba(212,175,55,.15),rgba(255,0,60,.15));border:1px solid rgba(212,175,55,.4);border-radius:10px;padding:10px 14px;margin-bottom:16px;text-align:center;font-size:12px;color:#ffd700;letter-spacing:1px;font-weight:700}
+  .vip-opt{display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(212,175,55,.06);border:1px solid rgba(212,175,55,.3);border-radius:10px;margin-bottom:8px;cursor:pointer}
+  .vip-opt input[type=checkbox]{width:18px;height:18px;accent-color:#ffd700;flex-shrink:0}
+  .vip-opt span{font-size:12px;color:#ffd700;font-weight:700}
 </style>
 </head>
 <body>
@@ -96,7 +99,7 @@
     <p>Never-Stop · Auto-Heal · Auto-Clean · Human Behavior</p>
   </div>
 
-  <div class="vip-banner">🔥 VIP MODE ACTIVE — Worker kabhi nahi rukta · Auto-cleanup ON (logs/uploads/caches khud clear) · Auto-heal + infinite reconnect 🔥</div>
+  <div class="vip-banner">🔥 VIP MODE ACTIVE — Worker kabhi nahi rukta · Auto-cleanup ON · Auto-heal + infinite reconnect · Group Mention All + Double Send 🔥</div>
 
   <div class="tabs">
     <div class="tab active" data-tab="dashboard" onclick="switchTab('dashboard')">Dashboard</div>
@@ -105,4 +108,549 @@
 
   <div class="panel active" id="panel-dashboard">
     <div class="card vip">
-      <h2><span class="dot"></span>
+      <h2><span class="dot"></span>➕ Add WhatsApp Number</h2>
+      <div class="field">
+        <label>Session ID (1, 2, 3...)</label>
+        <input id="newSessionId" type="text" placeholder="1" value="1"/>
+      </div>
+      <div class="field">
+        <label>Phone Number (country code, no + or spaces)</label>
+        <input id="phoneInput" type="tel" placeholder="e.g. 919876543210"/>
+      </div>
+      <button id="pairBtn" onclick="startPair()">Get Pairing Code</button>
+      <div id="pairMsg" class="msg"></div>
+      <div id="codeSection" class="hidden">
+        <div class="code-box">
+          <div class="code-label">👑 VIP Pairing Code — <span id="codeSessionLabel">Session</span></div>
+          <div id="codeValue" class="code-value">------</div>
+          <div id="codeCountdown" class="code-countdown"></div>
+          <div style="display:flex;gap:8px;margin-top:12px;justify-content:center;flex-wrap:wrap">
+            <button class="ghost" style="width:auto;padding:8px 14px;font-size:11px" onclick="manualRefreshCode()">🔄 Refresh</button>
+            <button class="ghost" style="width:auto;padding:8px 14px;font-size:11px" onclick="showQR()">📷 QR</button>
+          </div>
+        </div>
+        <div id="qrBox" class="qr-box">
+          <div class="code-label">QR Code — <span id="qrSessionLabel">Session</span></div>
+          <img id="qrImg" src="" alt="QR"/>
+          <div class="qr-hint"><b>WhatsApp → Linked Devices → Scan QR</b></div>
+        </div>
+        <div class="steps">
+          <b>Steps:</b><br/>
+          1. WhatsApp → Linked Devices<br/>
+          2. Link a Device → Link with phone number<br/>
+          3. Enter code (60s expiry — auto-refresh ON)
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span>📱 Paired Numbers</h2>
+      <div id="sessionsList"><div class="empty">No sessions yet</div></div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span>Live Stats</h2>
+      <div class="statgrid">
+        <div class="stat vip"><div class="k">Sessions</div><div class="v gold" id="statSessions">0</div></div>
+        <div class="stat vip"><div class="k">Paired</div><div class="v gold" id="statPaired">0</div></div>
+        <div class="stat vip"><div class="k">Uptime</div><div class="v gold" id="statUptime">00:00:00</div></div>
+      </div>
+      <div class="statgrid">
+        <div class="stat vip"><div class="k">Memory</div><div class="v gold" id="statMem">0 MB</div></div>
+        <div class="stat vip"><div class="k">Cleanups</div><div class="v gold" id="statCleanup">0</div></div>
+        <div class="stat vip"><div class="k">Logs</div><div class="v gold" id="statLogs">0</div></div>
+      </div>
+      <div class="btnrow" style="margin-top:8px">
+        <button class="ghost" onclick="runCleanupNow()">🧹 Clean Now</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2><span class="dot"></span>👑 VIP Live Log</h2>
+      <div class="log" id="logBox"><div class="line"><span class="t">[boot]</span> VIP MODE initializing...</div></div>
+      <div class="btnrow" style="margin-top:12px">
+        <button class="ghost" onclick="clearLog()">Clear Log</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="panel-sender">
+    <div class="layout">
+      <div>
+        <div class="card">
+          <h2><span class="dot"></span>📤 Send From</h2>
+          <div class="field">
+            <label>Primary / Group Fetch Session</label>
+            <select id="sessionSelect"><option value="">-- No sessions --</option></select>
+          </div>
+          <div class="field">
+            <div class="groups-toolbar" style="margin-bottom:8px">
+              <button class="ghost" type="button" onclick="selectAllSenderPool()">All Paired</button>
+              <button class="ghost" type="button" onclick="clearSenderPool()">Clear</button>
+              <span class="count" id="senderPoolCount">0 selected</span>
+            </div>
+            <div class="sender-pool-box" id="senderPoolList">
+              <div class="empty">No paired numbers</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2><span class="dot"></span>Queue & Targets</h2>
+          <div class="field">
+            <label>Upload Messages File (.txt)</label>
+            <input id="fileInput" type="file" accept=".txt"/>
+            <div class="hint" id="fileHint">No file chosen</div>
+          </div>
+          <div class="field">
+            <label>📱 Inbox Numbers</label>
+            <textarea id="numbersInput" placeholder="+91 95897 85871&#10;919876543210"></textarea>
+          </div>
+          <div class="field">
+            <label>Groups</label>
+            <div class="groups-toolbar" style="margin-bottom:8px">
+              <button class="ghost" type="button" onclick="fetchGroupsForBulk()">Fetch</button>
+              <button class="ghost" type="button" onclick="selectAllBulkGroups()">All</button>
+              <button class="ghost" type="button" onclick="clearBulkGroups()">Clear</button>
+              <span class="count" id="bulkGroupsCount">0 selected</span>
+            </div>
+            <div class="groups-list" id="bulkGroupsList" style="max-height:200px">
+              <div class="empty">Inbox ke liye fetch nahi chahiye</div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Hater Name (prefix)</label>
+            <input id="haterInput" type="text" placeholder="e.g. RK RAJA XWD"/>
+          </div>
+          <div class="field">
+            <label>Delay (seconds) — min 3s</label>
+            <input id="delayInput" type="number" min="3" value="10"/>
+          </div>
+          <div class="field">
+            <label>Last Hater Name (suffix)</label>
+            <input id="lastHaterInput" type="text" placeholder="e.g. XWD"/>
+          </div>
+
+          <label class="vip-opt">
+            <input type="checkbox" id="optDoubleSend" checked/>
+            <span>👑 Do Baar Bhejo (Double Send — DM + Group)</span>
+          </label>
+          <label class="vip-opt">
+            <input type="checkbox" id="optMentionAll" checked/>
+            <span>👥 Group Me Sab Members Auto-Mention (Notification to All)</span>
+          </label>
+
+          <div class="btnrow">
+            <button id="startBtn" class="gold" type="button" onclick="startServer()">▶ Start VIP Bulk</button>
+            <button id="stopBtn" class="danger" type="button" onclick="stopTask()" disabled>■ Stop</button>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card vip">
+          <h2><span class="dot"></span>👑 VIP Live Stats</h2>
+          <div class="statgrid">
+            <div class="stat vip"><div class="k">Status</div><div class="v gold" id="statStatus">Idle</div></div>
+            <div class="stat vip"><div class="k">Sent</div><div class="v green" id="statSent">0</div></div>
+            <div class="stat vip"><div class="k">Failed</div><div class="v red" id="statFailed">0</div></div>
+          </div>
+          <div class="statgrid">
+            <div class="stat vip"><div class="k">Cycle</div><div class="v gold" id="statCycle">0</div></div>
+            <div class="stat vip"><div class="k">Targets</div><div class="v gold" id="statTargets">0</div></div>
+            <div class="stat vip"><div class="k">Remaining</div><div class="v gold" id="statRemaining">0</div></div>
+          </div>
+          <div class="statgrid">
+            <div class="stat vip"><div class="k">Current</div><div class="v small" id="statCurTarget">—</div></div>
+            <div class="stat vip"><div class="k">Progress</div><div class="v gold" id="statProgress">0%</div></div>
+          </div>
+          <div class="progress"><div id="progBar"></div></div>
+          <div class="hint" style="margin-top:10px;text-align:center;color:#ffd700">👑 VIP: Worker kabhi nahi rukta · Auto-heal · Human typing · Auto-cleanup</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer">👑 RK RAJA XWD — VIP MODE © Secure Session</div>
+</div>
+
+<script>
+function switchTab(name){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('active',t.dataset.tab===name));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active',p.id==='panel-'+name));
+}
+function showMsg(el,type,text){el.textContent=text;el.style.display=type?'block':'none';el.className='msg'+(type?' '+type:'');}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function clearLog(){document.getElementById('logBox').innerHTML='';}
+function log(type,msg){
+  const box=document.getElementById('logBox');
+  const t=new Date().toLocaleTimeString();
+  const el=document.createElement('div');
+  el.className='line '+type;
+  el.innerHTML='<span class="t">['+t+']</span>'+escapeHtml(msg);
+  box.appendChild(el);
+  box.scrollTop=box.scrollHeight;
+  while(box.children.length>500)box.removeChild(box.firstChild);
+}
+
+let allSessions=[];let currentSessionGroups=[];let activePairingSessionId=null;
+let selectedSenderIds=new Set();let senderPoolInitialized=false;
+let codeTimer=null;let codeSessionActive=null;let qrRefreshTimer=null;let isRefreshingCode=false;
+
+function startCodeCountdown(sid){
+  if(codeTimer){clearInterval(codeTimer);codeTimer=null;}
+  codeSessionActive=sid;
+  let remaining=55;
+  const el=document.getElementById('codeCountdown');
+  const update=()=>{
+    if(!el)return;
+    if(remaining<=0){clearInterval(codeTimer);codeTimer=null;el.textContent='Expired — refreshing...';autoRefreshCode(sid);return;}
+    el.textContent='⏳ Expires in '+remaining+'s';
+    remaining--;
+  };
+  update();
+  codeTimer=setInterval(update,1000);
+}
+function stopCodeCountdown(){
+  if(codeTimer){clearInterval(codeTimer);codeTimer=null;}
+  codeSessionActive=null;
+  const el=document.getElementById('codeCountdown');
+  if(el)el.textContent='';
+}
+
+async function autoRefreshCode(sid){
+  if(isRefreshingCode)return;
+  isRefreshingCode=true;
+  try{
+    log('info','Auto-refreshing pairing code...');
+    const res=await fetch('/api/pair/refresh',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:sid})});
+    const d=await res.json();
+    if(d.paired){
+      document.getElementById('codeValue').textContent='PAIRED ✓';
+      stopCodeCountdown();
+      const el=document.getElementById('codeCountdown');
+      if(el)el.textContent='✅ Paired!';
+      log('vip','👑 Session '+sid+' paired!');
+      setTimeout(refreshSessions,500);
+      return;
+    }
+    if(d.success&&d.code){
+      document.getElementById('codeValue').textContent=d.code;
+      log('ok','Code refreshed: '+d.code);
+      startCodeCountdown(sid);
+    }else{
+      log('warn','Refresh: '+(d.error||'unknown'));
+      setTimeout(()=>autoRefreshCode(sid),3000);
+    }
+  }catch(e){
+    log('err','Refresh error: '+e.message);
+    setTimeout(()=>autoRefreshCode(sid),5000);
+  }finally{isRefreshingCode=false;}
+}
+
+async function manualRefreshCode(){
+  if(!activePairingSessionId){log('warn','No active pairing');return;}
+  stopCodeCountdown();
+  const el=document.getElementById('codeCountdown');
+  if(el)el.textContent='Refreshing...';
+  await autoRefreshCode(activePairingSessionId);
+}
+
+async function showQR(){
+  if(!activePairingSessionId){log('warn','Pehle Get Pairing Code dabao');return;}
+  try{
+    const res=await fetch('/api/qr?sessionId='+encodeURIComponent(activePairingSessionId));
+    const d=await res.json();
+    if(d.paired){log('info','Already paired');return;}
+    if(!d.success||!d.qrDataUrl){log('warn','QR not ready — wait');setTimeout(showQR,3000);return;}
+    document.getElementById('qrBox').style.display='block';
+    document.getElementById('qrSessionLabel').textContent='Session '+activePairingSessionId;
+    document.getElementById('qrImg').src=d.qrDataUrl;
+    log('info','QR shown');
+    if(qrRefreshTimer)clearTimeout(qrRefreshTimer);
+    qrRefreshTimer=setTimeout(()=>{if(document.getElementById('qrBox').style.display==='block')showQR();},30000);
+  }catch(e){log('err','QR error: '+e.message);}
+}
+
+async function startPair(){
+  const phone=document.getElementById('phoneInput').value.trim().replace(/\D/g,'');
+  const sid=document.getElementById('newSessionId').value.trim()||'1';
+  const btn=document.getElementById('pairBtn');
+  const msgEl=document.getElementById('pairMsg');
+  const codeSection=document.getElementById('codeSection');
+  if(!phone||!/^\d{10,15}$/.test(phone)){showMsg(msgEl,'err','Enter valid number (10-15 digits)');return;}
+  stopCodeCountdown();
+  document.getElementById('qrBox').style.display='none';
+  if(qrRefreshTimer){clearTimeout(qrRefreshTimer);qrRefreshTimer=null;}
+  btn.disabled=true;btn.textContent='Generating...';showMsg(msgEl,'','');
+  try{
+    const res=await fetch('/api/pair',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone,sessionId:sid})});
+    const data=await res.json();
+    if(!data.success)throw new Error(data.error||'Failed');
+    activePairingSessionId=sid;
+    codeSection.classList.remove('hidden');
+    document.getElementById('codeSessionLabel').textContent='Session '+sid;
+    document.getElementById('codeValue').textContent=data.code||'Generating...';
+    showMsg(msgEl,'ok','Pairing started — auto-refresh ON');
+    if(data.code)startCodeCountdown(sid);
+    setTimeout(refreshSessions,1000);
+  }catch(e){showMsg(msgEl,'err',e.message);}
+  finally{btn.disabled=false;btn.textContent='Get Pairing Code';}
+}
+
+async function refreshSessions(){
+  try{
+    const res=await fetch('/api/sessions');
+    const d=await res.json();
+    allSessions=d.sessions||[];
+    syncSenderPool();
+    renderSessions();
+    renderSessionDropdown();
+    renderSenderPool();
+    document.getElementById('statSessions').textContent=allSessions.length;
+    document.getElementById('statPaired').textContent=allSessions.filter(s=>s.paired).length;
+
+    if(activePairingSessionId){
+      const targetSess=allSessions.find(s=>s.id===activePairingSessionId);
+      if(targetSess){
+        if(targetSess.paired){
+          document.getElementById('codeValue').textContent='PAIRED ✓';
+          stopCodeCountdown();
+          const el=document.getElementById('codeCountdown');
+          if(el)el.textContent='✅ Paired!';
+          showMsg(document.getElementById('pairMsg'),'ok','Session '+activePairingSessionId+' paired!');
+          document.getElementById('qrBox').style.display='none';
+          activePairingSessionId=null;
+        }else if(targetSess.code){
+          document.getElementById('codeSection').classList.remove('hidden');
+          document.getElementById('codeSessionLabel').textContent='Session '+targetSess.id;
+          if(document.getElementById('codeValue').textContent!==targetSess.code){
+            document.getElementById('codeValue').textContent=targetSess.code;
+            if(!codeTimer||codeSessionActive!==targetSess.id)startCodeCountdown(targetSess.id);
+          }
+        }else if(targetSess.error){
+          showMsg(document.getElementById('pairMsg'),'err',targetSess.error);
+          if(codeTimer)stopCodeCountdown();
+        }
+      }
+    }
+  }catch(e){}
+}
+
+function syncSenderPool(){
+  const pairedIds=new Set(allSessions.filter(s=>s.paired).map(s=>s.id));
+  [...selectedSenderIds].forEach(id=>{if(!pairedIds.has(id))selectedSenderIds.delete(id);});
+  if(!senderPoolInitialized&&pairedIds.size>0){pairedIds.forEach(id=>selectedSenderIds.add(id));senderPoolInitialized=true;}
+}
+
+function renderSenderPool(){
+  const box=document.getElementById('senderPoolList');
+  const paired=allSessions.filter(s=>s.paired);
+  document.getElementById('senderPoolCount').textContent=selectedSenderIds.size+' selected';
+  if(!paired.length){box.innerHTML='<div class="empty">No paired numbers</div>';return;}
+  box.innerHTML=paired.map(s=>{
+    const checked=selectedSenderIds.has(s.id)?' checked':'';
+    return '<label class="sender-check-item"><input type="checkbox"'+checked+' onchange="toggleSenderPool(\''+escapeHtml(s.id)+'\',this.checked)"/><div class="group-info"><div class="group-name">Session '+escapeHtml(s.id)+' — '+escapeHtml(s.phoneMasked||'—')+'</div><div class="group-jid">👑 VIP Ready</div></div></label>';
+  }).join('');
+}
+function toggleSenderPool(sid,checked){if(checked)selectedSenderIds.add(sid);else selectedSenderIds.delete(sid);document.getElementById('senderPoolCount').textContent=selectedSenderIds.size+' selected';}
+function selectAllSenderPool(){allSessions.filter(s=>s.paired).forEach(s=>selectedSenderIds.add(s.id));senderPoolInitialized=true;renderSenderPool();}
+function clearSenderPool(){selectedSenderIds.clear();senderPoolInitialized=true;renderSenderPool();}
+
+function renderSessions(){
+  const listEl=document.getElementById('sessionsList');
+  if(!allSessions.length){listEl.innerHTML='<div class="empty">No sessions yet</div>';return;}
+  listEl.innerHTML=allSessions.map(s=>{
+    const cls=s.paired?'session-item active':'session-item';
+    let statusBadge=s.paired?'👑 VIP Paired':(s.connecting?'⏳ Connecting':(s.code?'🔑 '+s.code:'❌ Idle'));
+    let phoneTxt=s.phoneMasked||'—';
+    let healBadge=(s.healCount>0)?' <span style="color:#ff9de0">🩹'+s.healCount+'</span>':'';
+    let bulkHtml='';
+    if(s.bulkRunning){
+      let bulkTxt='';
+      if(s.bulkStartedAt){
+        const bSec=Math.floor((Date.now()-s.bulkStartedAt)/1000);
+        bulkTxt=String(Math.floor(bSec/3600)).padStart(2,'0')+':'+String(Math.floor((bSec%3600)/60)).padStart(2,'0')+':'+String(bSec%60).padStart(2,'0');
+      }
+      bulkHtml='<div style="margin-top:8px;padding:8px 10px;background:linear-gradient(90deg,rgba(212,175,55,.15),rgba(255,0,60,.1));border:1px solid rgba(212,175,55,.4);border-radius:8px;font-size:11px"><div style="color:#ffd700;font-weight:700">👑 VIP BULK — '+bulkTxt+'</div><div style="color:#9a9aab;margin-top:2px">📤 '+s.bulkSent+' | ❌ '+s.bulkFailed+' | 🔁 '+s.bulkCycle+' | 🩹 '+s.workerRestarts+'</div></div>';
+    }
+    return '<div class="'+cls+'"><div class="session-info"><div class="session-name">Session '+escapeHtml(s.id)+' — '+escapeHtml(phoneTxt)+healBadge+'</div><div class="session-phone">'+statusBadge+'</div>'+(s.error&&!s.paired?'<div style="color:#ff6b6b;font-size:11px;margin-top:3px">'+escapeHtml(s.error)+'</div>':'')+bulkHtml+'</div><div class="session-actions">'+(s.paired?'<button class="ghost" onclick="askPassword(\''+escapeHtml(s.id)+'\',\'logout\')">Logout</button>':'')+(s.bulkRunning?'<button class="danger" style="margin-top:6px" onclick="askPassword(\''+escapeHtml(s.id)+'\',\'stop\')">Stop</button>':'')+'</div></div>';
+  }).join('');
+}
+
+function renderSessionDropdown(){
+  const sel=document.getElementById('sessionSelect');
+  const pairedSessions=allSessions.filter(s=>s.paired);
+  if(!pairedSessions.length){sel.innerHTML='<option value="">-- No paired sessions --</option>';return;}
+  const oldVal=sel.value;
+  sel.innerHTML=pairedSessions.map(s=>'<option value="'+escapeHtml(s.id)+'">Session '+escapeHtml(s.id)+' — '+escapeHtml(s.phoneMasked||'')+'</option>').join('');
+  if(oldVal&&pairedSessions.some(s=>s.id===oldVal))sel.value=oldVal;
+}
+
+async function askPassword(sid,action){
+  const pwd=prompt('🔐 Enter STOP PASSWORD to '+(action==='stop'?'🛑 STOP VIP bulk':'🔓 LOGOUT')+' on Session '+sid+':');
+  if(pwd===null)return;
+  if(!pwd.trim()){alert('Password required');return;}
+  try{
+    if(action==='stop'){
+      const res=await fetch('/api/bulk/stop',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:sid,password:pwd.trim()})});
+      const d=await res.json();
+      if(!d.success)throw new Error(d.error||'Failed');
+      log('warn','🛑 Stop requested for Session '+sid);
+      setTimeout(refreshSessions,1200);
+    }else if(action==='logout'){
+      if(!confirm('Logout Session '+sid+'?'))return;
+      const res=await fetch('/api/logout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({sessionId:sid,password:pwd.trim()})});
+      const d=await res.json();
+      if(!d.success)throw new Error(d.error||'Failed');
+      log('warn','Logged out Session '+sid);
+      setTimeout(refreshSessions,1000);
+    }
+  }catch(e){alert('❌ '+e.message);}
+}
+
+let bulkSelected=new Set();
+async function fetchGroupsForBulk(){
+  const sid=document.getElementById('sessionSelect').value;
+  if(!sid){alert('Select session first');return;}
+  const listEl=document.getElementById('bulkGroupsList');
+  listEl.innerHTML='<div class="empty">Loading...</div>';
+  try{
+    const res=await fetch('/api/groups?sessionId='+sid);
+    const d=await res.json();
+    if(!d.success)throw new Error(d.error||'Failed');
+    currentSessionGroups=d.groups||[];
+    renderBulkGroups();
+    log('info','Fetched '+currentSessionGroups.length+' groups');
+  }catch(e){listEl.innerHTML='<div class="empty" style="color:#ff6b6b">'+escapeHtml(e.message)+'</div>';}
+}
+function renderBulkGroups(){
+  const listEl=document.getElementById('bulkGroupsList');
+  document.getElementById('bulkGroupsCount').textContent=bulkSelected.size+' selected';
+  if(!currentSessionGroups.length){listEl.innerHTML='<div class="empty">No groups</div>';return;}
+  listEl.innerHTML=currentSessionGroups.map(g=>{
+    const sel=bulkSelected.has(g.id)?' selected':'';
+    const checked=bulkSelected.has(g.id)?' checked':'';
+    return '<label class="group-item'+sel+'" data-jid="'+escapeHtml(g.id)+'"><input type="checkbox"'+checked+' onchange="toggleBulkGroup(\''+escapeHtml(g.id)+'\',this.checked)"/><div class="group-info"><div class="group-name">'+escapeHtml(g.name||'(no name)')+'</div><div class="group-jid">'+escapeHtml(g.id)+'</div></div></label>';
+  }).join('');
+}
+function toggleBulkGroup(jid,checked){if(checked)bulkSelected.add(jid);else bulkSelected.delete(jid);document.getElementById('bulkGroupsCount').textContent=bulkSelected.size+' selected';document.querySelectorAll('#bulkGroupsList .group-item').forEach(el=>{if(el.dataset.jid===jid)el.classList.toggle('selected',checked);});}
+function selectAllBulkGroups(){currentSessionGroups.forEach(g=>bulkSelected.add(g.id));renderBulkGroups();}
+function clearBulkGroups(){bulkSelected.clear();renderBulkGroups();}
+
+document.getElementById('fileInput').addEventListener('change',(e)=>{
+  const f=e.target.files[0];
+  document.getElementById('fileHint').textContent=f?f.name:'No file chosen';
+});
+
+async function startServer(){
+  const sid=document.getElementById('sessionSelect').value;
+  const senderIds=[...selectedSenderIds];
+  if(!sid&&!senderIds.length){alert('Select at least one paired number');return;}
+  const file=document.getElementById('fileInput').files[0];
+  if(!file){alert('Upload .txt file');return;}
+  const hasGroups=bulkSelected.size>0;
+  const numsRaw=document.getElementById('numbersInput').value.trim();
+  const hasNums=numsRaw.length>0;
+  if(!hasGroups&&!hasNums){alert('Add numbers or select groups');return;}
+  let delay=parseInt(document.getElementById('delayInput').value)||10;if(delay<3)delay=3;
+  const startBtn=document.getElementById('startBtn');const stopBtn=document.getElementById('stopBtn');
+  startBtn.disabled=true;startBtn.textContent='Starting...';
+  const finalSenderIds=senderIds.length?senderIds:[sid];
+  const fd=new FormData();
+  fd.append('file',file);
+  fd.append('sessionId',sid||finalSenderIds[0]);
+  fd.append('senderIds',JSON.stringify(finalSenderIds));
+  fd.append('groupIds',JSON.stringify([...bulkSelected]));
+  fd.append('numbers',numsRaw);
+  fd.append('hater',document.getElementById('haterInput').value.trim());
+  fd.append('lastHater',document.getElementById('lastHaterInput').value.trim());
+  fd.append('delay',String(delay));
+  fd.append('doubleSend',document.getElementById('optDoubleSend').checked?'true':'false');
+  fd.append('mentionAll',document.getElementById('optMentionAll').checked?'true':'false');
+  try{
+    const res=await fetch('/api/bulk/start',{method:'POST',body:fd});
+    const d=await res.json();
+    if(!d.success)throw new Error(d.error||'Failed');
+    log('vip','👑 VIP Bulk started with '+d.senderCount+' sender(s) — '+d.total+' msgs, '+d.totalTargets+' targets');
+    stopBtn.disabled=false;
+  }catch(e){log('err','Start failed: '+e.message);alert('Start failed: '+e.message);}
+  finally{startBtn.disabled=false;startBtn.textContent='▶ Start VIP Bulk';}
+}
+
+async function stopTask(){
+  const sid=document.getElementById('sessionSelect').value||([...selectedSenderIds][0]||'1');
+  askPassword(sid,'stop');
+}
+
+async function runCleanupNow(){
+  try{
+    const res=await fetch('/api/cleanup/run',{method:'POST'});
+    const d=await res.json();
+    if(d.success){
+      log('heal','🧹 Manual cleanup done: '+JSON.stringify(d.stats));
+      pollStats();
+    }
+  }catch(e){log('err','Cleanup error: '+e.message);}
+}
+
+let lastLogId=0;
+async function pollStats(){
+  try{
+    const res=await fetch('/api/bulk/status-all');
+    const d=await res.json();
+    document.getElementById('statUptime').textContent=d.uptimeFormatted||'00:00:00';
+    const runningSess=d.sessions.find(s=>s.bulk&&s.bulk.running);
+    const sid=document.getElementById('sessionSelect').value;
+    const targetSess=runningSess||d.sessions.find(s=>s.id===sid);
+    if(targetSess){
+      const b=targetSess.bulk||{};
+      document.getElementById('statStatus').textContent=b.running?'👑 VIP Running':'Idle';
+      document.getElementById('statStatus').style.color=b.running?'#ffd700':'#fff';
+      document.getElementById('statSent').textContent=b.sent||0;
+      document.getElementById('statFailed').textContent=b.failed||0;
+      document.getElementById('statCycle').textContent=b.cycle||0;
+      document.getElementById('statTargets').textContent=b.totalTargets||0;
+      document.getElementById('statRemaining').textContent=b.remaining||0;
+      document.getElementById('statCurTarget').textContent=(b.currentTarget||'—').slice(0,25);
+      const pct=(b.total&&b.total>0)?Math.round(((b.total-b.remaining)/b.total)*100):0;
+      document.getElementById('statProgress').textContent=pct+'%';
+      document.getElementById('progBar').style.width=pct+'%';
+      const startBtn=document.getElementById('startBtn');const stopBtn=document.getElementById('stopBtn');
+      if(b.running){startBtn.disabled=true;stopBtn.disabled=false;}else{startBtn.disabled=false;stopBtn.disabled=true;}
+    }
+    if(d.logs&&d.logs.length){
+      const box=document.getElementById('logBox');
+      d.logs.forEach(l=>{
+        if(l.id>lastLogId){
+          const el=document.createElement('div');el.className='line '+(l.type||'info');
+          el.innerHTML='<span class="t">['+new Date(l.ts).toLocaleTimeString()+']</span>'+escapeHtml(l.msg);
+          box.appendChild(el);
+        }
+      });
+      lastLogId=d.logs[d.logs.length-1].id;
+      box.scrollTop=box.scrollHeight;
+      while(box.children.length>500)box.removeChild(box.firstChild);
+    }
+  }catch(e){}
+}
+
+async function pollHealth(){
+  try{
+    const res=await fetch('/api/cleanup/status');
+    const d=await res.json();
+    if(d.memory) document.getElementById('statMem').textContent=d.memory.rssMB+' MB';
+    if(d.stats) document.getElementById('statCleanup').textContent=d.stats.totalRuns||0;
+    if(typeof d.logsCount==='number') document.getElementById('statLogs').textContent=d.logsCount;
+  }catch(e){}
+}
+
+setInterval(refreshSessions,2500);
+setInterval(pollStats,1500);
+setInterval(pollHealth,5000);
+refreshSessions();
+pollStats();
+pollHealth();
+</script>
+</body>
+</html>
